@@ -629,7 +629,7 @@
       setError(data.error || "Tu sesión expiró.");
       throw new Error(data.error || "Sesión expirada.");
     }
-    if (data && data.mantenimiento && !payload._allowMant) {
+if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
       mostrarMantenimiento(data.error);
       throw new Error(data.error || "En mantenimiento.");
     }
