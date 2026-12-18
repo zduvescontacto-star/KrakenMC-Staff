@@ -199,6 +199,7 @@
     border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--text-muted); cursor: pointer; transition: all 0.2s;
   }
   .btn-logout-icon:hover { background: #FFF1F2; border-color: #FECDD3; color: var(--danger); }
+  .btn-logout-icon.is-busy { opacity: 0.65; background: #EFF6FF; border-color: #BFDBFE; color: var(--accent-deep); cursor: wait !important; }
 
   /* ===== TAGS DE RANGO ===== */
   .rank-tag {
@@ -435,6 +436,8 @@
   .sotw-input { width: 54px; text-align: center; font-family: 'JetBrains Mono', monospace; padding: 5px 4px; }
   .input-inline:focus, .sotw-input:focus, .sotw-select:focus { border-color: var(--accent-main); box-shadow: 0 0 0 2px rgba(74,144,226,0.16); }
 
+  button:disabled, input:disabled, select:disabled { cursor: not-allowed !important; }
+
   /* ===== TABLAS ===== */
   .table-wrap { width: 100%; overflow-x: auto; margin-top: 8px; }
   .rename-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.86rem; }
@@ -544,9 +547,53 @@
     position: fixed; bottom: 22px; right: 22px; background: #0F172A; color: #F8FAFC;
     padding: 10px 16px; border-radius: 10px; font-size: 0.84rem; font-weight: 600;
     box-shadow: 0 10px 24px rgba(15,23,42,0.25); z-index: 10002;
+    display: flex; align-items: center; gap: 6px;
   }
   .form-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
-  .empty-state { padding: 20px; text-align: center; color: var(--text-muted); font-size: 0.9rem; background: var(--bg-input); border-radius: 12px; border: 1px solid var(--border-soft); }
+  .empty-state {
+    padding: 20px; text-align: center; color: var(--text-muted); font-size: 0.9rem;
+    background: var(--bg-input); border-radius: 12px; border: 1px solid var(--border-soft);
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+
+  /* ===== VELO DE CARGA & ANIMACIONES (RELOJ + PUNTOS) ===== */
+  .busy-zone { position: relative; pointer-events: none; user-select: none; }
+  .busy-zone > *:not(.busy-overlay) { opacity: 0.45; filter: grayscale(0.25); transition: opacity 0.2s ease; }
+  .busy-overlay {
+    position: absolute; inset: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(1.5px);
+    border-radius: 12px; color: var(--accent-deep);
+    font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.9rem;
+    cursor: not-allowed; pointer-events: all;
+  }
+
+  @keyframes spinHourglass {
+    0%   { transform: rotate(0deg) scale(1); }
+    45%  { transform: rotate(180deg) scale(1.08); }
+    55%  { transform: rotate(180deg) scale(1.08); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+  .spin-icon {
+    display: inline-block;
+    animation: spinHourglass 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    transform-origin: center;
+  }
+
+  .anim-dots::after {
+    content: "";
+    display: inline-block;
+    width: 1.4em;
+    text-align: left;
+    animation: loadingDots 1.1s steps(1, end) infinite;
+  }
+  @keyframes loadingDots {
+    0%   { content: ""; }
+    25%  { content: "."; }
+    50%  { content: ".."; }
+    75%  { content: "..."; }
+  }
+
   @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 </style>
 </head>
@@ -589,7 +636,7 @@
     <p class="subtitle">Portal Interno &bull; Acceso con Google</p>
 
     <div id="google-btn-container"></div>
-    <div id="login-loading">⏳ Verificando cuenta autorizada...</div>
+    <div id="login-loading"><span class="spin-icon">⏳</span> <span class="anim-dots">Verificando cuenta autorizada</span></div>
     <div id="error-msg"></div>
 
     <div class="login-sec-note">
@@ -694,12 +741,35 @@
     return `https://mc-heads.net/avatar/${encodeURIComponent(String(nick || "MHF_Steve").trim())}/${size}`;
   }
 
-  function showToast(text) {
+  function loadingHTML(label = "Cargando") {
+    const clean = String(label || "Cargando").replace(/\.+$/, "").trim();
+    return `<span class="spin-icon">⏳</span><span class="anim-dots">${esc(clean)}</span>`;
+  }
+
+  function setZoneBusy(el, busy, label = "Procesando") {
+    if (!el) return;
+    let ov = el.querySelector(":scope > .busy-overlay");
+    if (busy) {
+      el.classList.add("busy-zone");
+      if (!ov) {
+        ov = document.createElement("div");
+        ov.className = "busy-overlay";
+        el.appendChild(ov);
+      }
+      ov.innerHTML = loadingHTML(label);
+    } else {
+      el.classList.remove("busy-zone");
+      if (ov) ov.remove();
+    }
+  }
+
+  function showToast(text, isHtml = false) {
     const prev = document.querySelector(".copy-toast");
     if (prev) prev.remove();
     const toast = document.createElement("div");
     toast.className = "copy-toast";
-    toast.textContent = text;
+    if (isHtml) toast.innerHTML = text;
+    else toast.textContent = text;
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 2200);
   }
@@ -849,7 +919,10 @@
   async function onGoogleSignIn(response) {
     setError("");
     const loading = document.getElementById("login-loading");
-    if (loading) loading.style.display = "block";
+    if (loading) {
+      loading.innerHTML = loadingHTML("Verificando cuenta autorizada");
+      loading.style.display = "block";
+    }
     try {
       const data = await apiCall({ action: "login_google", idToken: response.credential, _allowMant: true });
       if (!data.ok) {
@@ -895,6 +968,15 @@
   }
 
   async function cerrarSesion() {
+    const btn = document.querySelector(".btn-logout-icon");
+    if (btn && btn.dataset.busy === "1") return;
+    if (btn) {
+      btn.dataset.busy = "1";
+      btn.disabled = true;
+      btn.classList.add("is-busy");
+      btn.title = "Cerrando sesión...";
+    }
+    showToast(loadingHTML("Cerrando sesión"), true);
     try { await apiCall({ action: "logout", _allowMant: true }); } catch (_) {}
     sessionStorage.removeItem(SESSION_KEY);
     currentUser = null;
@@ -904,6 +986,12 @@
     document.getElementById("portal-screen").style.display = "none";
     document.body.classList.remove("in-portal");
     setError("");
+    if (btn) {
+      delete btn.dataset.busy;
+      btn.disabled = false;
+      btn.classList.remove("is-busy");
+      btn.title = "Cerrar sesión";
+    }
   }
 
   // =========================================================================
@@ -1116,8 +1204,8 @@
     const sBox = document.getElementById("staff-list-box");
     if (!tBox || !sBox) return;
 
-    tBox.innerHTML = `<div class="empty-state">⏳ Cargando métricas...</div>`;
-    sBox.innerHTML = `<div class="empty-state">⏳ Cargando plantilla del equipo...</div>`;
+    tBox.innerHTML = `<div class="empty-state">${loadingHTML("Cargando métricas")}</div>`;
+    sBox.innerHTML = `<div class="empty-state">${loadingHTML("Cargando plantilla del equipo")}</div>`;
 
     try {
       const data = await apiCall({ action: "get_sotw_completo" });
@@ -1238,7 +1326,7 @@
 
     const ctrl = document.getElementById("quiz-controls");
     const area = document.getElementById("quiz-area");
-    area.innerHTML = `<div class="empty-state">⏳ Cargando preguntas desde el servidor...</div>`;
+    area.innerHTML = `<div class="empty-state">${loadingHTML("Cargando preguntas desde el servidor")}</div>`;
     ctrl.innerHTML = "";
 
     try {
@@ -1338,7 +1426,7 @@
     }
 
     btn.disabled = true;
-    btn.textContent = "Calificando...";
+    btn.innerHTML = loadingHTML("Calificando");
     try {
       const data = await apiCall({
         action: "submit_quiz",
@@ -1389,7 +1477,7 @@
   }
 
   // =========================================================================
-  // PANEL MANAGEMENT (INLINE GMAIL + ACTUALIZACIÓN SILENCIOSA SIN PARPADEO)
+  // PANEL MANAGEMENT (INLINE GMAIL + VELO BLANQUITO + ANIMACIONES)
   // =========================================================================
   async function cargarManagementTab(tab, btnEl, silencioso = false) {
     const pills = document.getElementById("mgmt-pills");
@@ -1399,7 +1487,7 @@
     const area = document.getElementById("mgmt-area");
     if (!area) return;
     if (!silencioso) {
-      area.innerHTML = `<div class="empty-state">⏳ Cargando...</div>`;
+      area.innerHTML = `<div class="empty-state">${loadingHTML("Cargando")}</div>`;
     }
 
     try {
@@ -1614,22 +1702,36 @@
   }
 
   async function guardarStaffUI() {
-    const nick = document.getElementById("st-nick").value.trim();
-    const rango = document.getElementById("st-rango").value;
-    const gmail = document.getElementById("st-gmail").value.trim();
+    const nickInp = document.getElementById("st-nick");
+    const rangoSel = document.getElementById("st-rango");
+    const gmailInp = document.getElementById("st-gmail");
     const btn = document.getElementById("btn-guardar-staff");
-    if (!nick) { showToast("Escribe un nick."); return; }
+    const card = btn ? btn.closest(".info-card") : null;
 
-    if (btn) { btn.disabled = true; btn.textContent = "Guardando..."; }
+    const nick = nickInp ? nickInp.value.trim() : "";
+    const rango = rangoSel ? rangoSel.value : "";
+    const gmail = gmailInp ? gmailInp.value.trim() : "";
+    if (!nick) { showToast("⚠️ Escribe un nick."); return; }
+
+    const controls = [nickInp, rangoSel, gmailInp, btn].filter(Boolean);
+    controls.forEach(c => { c.disabled = true; });
+    if (btn) btn.innerHTML = loadingHTML("Guardando");
+    setZoneBusy(card, true, "Guardando staff en Google");
+    showToast(loadingHTML("Guardando staff"), true);
+
     try {
       const data = await apiCall({ action: "update_staff", sub: "upsert", nick, rango, gmail });
       if (!data.ok) throw new Error(data.error);
-      showToast("✅ " + (data.message || "Guardado"));
+      if (nickInp) nickInp.value = "";
+      if (gmailInp) gmailInp.value = "";
+      showToast("✅ " + (data.message || "Staff guardado"));
       await cargarManagementTab("staff", null, true);
     } catch (err) {
-      showToast(err.message);
+      showToast("❌ " + err.message);
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = "Guardar"; }
+      setZoneBusy(card, false);
+      controls.forEach(c => { c.disabled = false; });
+      if (btn) btn.textContent = "Guardar";
     }
   }
 
@@ -1639,8 +1741,8 @@
     cell.innerHTML = `
       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
         <input id="inp-gm-${safeId}" class="input-inline" type="email" value="${esc(gmailActual)}" placeholder="correo@gmail.com" style="min-width:190px; padding:5px 8px; font-size:0.8rem;">
-        <button type="button" class="btn-mini btn-mini-ok" onclick="guardarGmailInline('${esc(nick)}', '${safeId}')">✔</button>
-        <button type="button" class="btn-mini btn-mini-del" onclick="cancelarGmailInline('${esc(gmailActual)}', '${safeId}')">✕</button>
+        <button type="button" id="btn-gm-ok-${safeId}" class="btn-mini btn-mini-ok" data-nick="${esc(nick)}" data-id="${safeId}" onclick="guardarGmailInline(this.dataset.nick, this.dataset.id)">✔</button>
+        <button type="button" id="btn-gm-no-${safeId}" class="btn-mini btn-mini-del" data-gmail="${esc(gmailActual)}" data-id="${safeId}" onclick="cancelarGmailInline(this.dataset.gmail, this.dataset.id)">✕</button>
       </div>`;
     const inp = document.getElementById("inp-gm-" + safeId);
     if (inp) { inp.focus(); inp.select(); }
@@ -1653,39 +1755,73 @@
 
   async function guardarGmailInline(nick, safeId) {
     const inp = document.getElementById("inp-gm-" + safeId);
+    const okBtn = document.getElementById("btn-gm-ok-" + safeId);
+    const noBtn = document.getElementById("btn-gm-no-" + safeId);
+    const tr = inp ? inp.closest("tr") : null;
     if (!inp) return;
+
     const nuevo = inp.value.trim();
-    inp.disabled = true;
+    [inp, okBtn, noBtn].filter(Boolean).forEach(el => { el.disabled = true; });
+    if (okBtn) okBtn.innerHTML = `<span class="spin-icon">⏳</span>`;
+    setZoneBusy(tr, true, "Actualizando Gmail");
+    showToast(loadingHTML("Actualizando Gmail de " + nick), true);
+
     try {
       const data = await apiCall({ action: "update_staff", sub: "set_gmail", nick, gmail: nuevo });
       if (!data.ok) throw new Error(data.error);
       showToast("✅ Gmail actualizado para " + nick);
       await cargarManagementTab("staff", null, true);
     } catch (err) {
-      inp.disabled = false;
-      showToast(err.message);
+      setZoneBusy(tr, false);
+      [inp, okBtn, noBtn].filter(Boolean).forEach(el => { el.disabled = false; });
+      if (okBtn) okBtn.textContent = "✔";
+      showToast("❌ " + err.message);
     }
   }
 
   async function bajaStaffUI(nick, returnTab) {
+    const btn = document.querySelector(`#mgmt-area button[data-nick="${CSS.escape(nick)}"].btn-mini-del`);
+    const tr = btn ? btn.closest("tr") : null;
+
     if (confirmBajaNick !== nick) {
       confirmBajaNick = nick;
-      await cargarManagementTab(returnTab, null, true);
+      if (btn) {
+        btn.textContent = "¿Seguro?";
+        btn.style.background = "#9F1239";
+        btn.style.color = "#FFF";
+      }
+      showToast("⚠️ Pulsa ¿Seguro? de nuevo para dar de baja a " + nick);
       setTimeout(() => {
-        if (confirmBajaNick === nick) { confirmBajaNick = null; }
+        if (confirmBajaNick === nick) {
+          confirmBajaNick = null;
+          const b = document.querySelector(`#mgmt-area button[data-nick="${CSS.escape(nick)}"].btn-mini-del`);
+          if (b) { b.textContent = "Baja"; b.style.background = ""; b.style.color = ""; }
+        }
       }, 4500);
       return;
     }
+
     confirmBajaNick = null;
+    if (btn) { btn.disabled = true; btn.innerHTML = loadingHTML("Eliminando"); }
+    setZoneBusy(tr, true, "Dando de baja");
+    showToast(loadingHTML("Eliminando a " + nick), true);
+
     try {
       const data = await apiCall({ action: "update_staff", sub: "delete", nick });
       if (!data.ok) throw new Error(data.error);
-      showToast(data.message);
+      showToast("✅ " + (data.message || "Baja aplicada"));
       await cargarManagementTab(returnTab, null, true);
-    } catch (err) { showToast(err.message); }
+    } catch (err) {
+      setZoneBusy(tr, false);
+      if (btn) { btn.disabled = false; btn.textContent = "Baja"; btn.style.background = ""; btn.style.color = ""; }
+      showToast("❌ " + err.message);
+    }
   }
 
   async function guardarMetricasSotwUI() {
+    const area = document.getElementById("mgmt-area");
+    const btns = area ? Array.from(area.querySelectorAll("button")) : [];
+    const inputs = area ? Array.from(area.querySelectorAll("input, select")) : [];
     const datos = Array.from(document.querySelectorAll(".sotw-row-edit")).map(tr => ({
       nick: tr.dataset.nick,
       rangoKey: tr.querySelector(".fld-rango").value,
@@ -1699,12 +1835,24 @@
       strikes: Number(tr.querySelector(".fld-strikes").value) || 0,
       warns: Number(tr.querySelector(".fld-warns").value) || 0
     }));
+
+    btns.forEach(b => { b.disabled = true; });
+    inputs.forEach(i => { i.disabled = true; });
+    setZoneBusy(area, true, "Guardando y recalculando SOTW");
+    showToast(loadingHTML("Recalculando métricas en Sheets"), true);
+
     try {
       const data = await apiCall({ action: "save_sotw_metricas", datos });
       if (!data.ok) throw new Error(data.error);
-      showToast(data.message);
+      showToast("✅ " + (data.message || "Métricas actualizadas"));
       await cargarManagementTab("sotw_edit", null, true);
-    } catch (err) { showToast(err.message); }
+    } catch (err) {
+      showToast("❌ " + err.message);
+    } finally {
+      setZoneBusy(area, false);
+      btns.forEach(b => { b.disabled = false; });
+      inputs.forEach(i => { i.disabled = false; });
+    }
   }
 
   function filtrarLogsUI(filtro) {
