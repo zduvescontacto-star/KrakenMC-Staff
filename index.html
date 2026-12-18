@@ -981,7 +981,6 @@
       `
     };
 
-    // Insertar Evaluaciones y Staff Info justo antes de "Preguntas Frecuentes" (como antes)
     const idsExistentes = new Set(secciones.map(s => String(s.id || "").toLowerCase()));
     const tabsFinal = [];
     let insertados = false;
@@ -1148,7 +1147,6 @@
         </tr>`).join("")}</tbody>
       </table></div>` : `<div class="empty-state">Sin métricas registradas aún.</div>`;
 
-      // Staff List agrupada por jerarquía (conservando Founders si no vienen en Sheets)
       const listaParaRoster = [...cachedStaff];
       const tieneFounders = listaParaRoster.some(u => u.rangoKey === "FOUNDER");
       if (!tieneFounders) {
@@ -1391,16 +1389,18 @@
   }
 
   // =========================================================================
-  // PANEL MANAGEMENT (CON REVISIÓN DE EXÁMENES + STAFF + SOTW + LOGS + MANT.)
+  // PANEL MANAGEMENT (INLINE GMAIL + ACTUALIZACIÓN SILENCIOSA SIN PARPADEO)
   // =========================================================================
-  async function cargarManagementTab(tab, btnEl) {
+  async function cargarManagementTab(tab, btnEl, silencioso = false) {
     const pills = document.getElementById("mgmt-pills");
     if (pills) {
       pills.querySelectorAll(".mgmt-pill-btn").forEach(b => b.classList.toggle("active", b === btnEl || b.dataset.mtab === tab));
     }
     const area = document.getElementById("mgmt-area");
     if (!area) return;
-    area.innerHTML = `<div class="empty-state">⏳ Cargando...</div>`;
+    if (!silencioso) {
+      area.innerHTML = `<div class="empty-state">⏳ Cargando...</div>`;
+    }
 
     try {
       if (tab === "examenes") {
@@ -1439,7 +1439,7 @@
                   <option value="EXAMEN_PROMOTE">Solo Examen Oficial</option>
                   <option value="PRACTICA">Solo Práctica</option>
                 </select>
-                <button type="button" class="btn-mini btn-mini-ok" onclick="cargarManagementTab('examenes')">🔄 Actualizar</button>
+                <button type="button" class="btn-mini btn-mini-ok" onclick="cargarManagementTab('examenes', null, true)">🔄 Actualizar</button>
               </div>
             </div>
             <div id="lista-revision-ex" style="display:flex; flex-direction:column; gap:10px;"></div>
@@ -1457,21 +1457,26 @@
               <input id="st-nick" class="input-inline" placeholder="Nick Minecraft" style="min-width:150px;">
               <select id="st-rango" class="sotw-select">${RANGOS_LIST.map(r => `<option value="${r}">${formatearRangoBonito(r)}</option>`).join("")}</select>
               <input id="st-gmail" class="input-inline" type="email" placeholder="correo@gmail.com" style="min-width:220px;">
-              <button type="button" class="btn-primary" onclick="guardarStaffUI()">Guardar</button>
+              <button type="button" id="btn-guardar-staff" class="btn-primary" onclick="guardarStaffUI()">Guardar</button>
             </div>
           </div>
           <div class="table-wrap"><table class="rename-table">
             <thead><tr><th>Nick</th><th>Rango</th><th>Gmail autorizado</th><th>Último ingreso</th><th>Acciones</th></tr></thead>
-            <tbody>${cachedStaff.map(u => `<tr>
-              <td><strong style="color:var(--text-main);">${esc(u.nick)}</strong></td>
-              <td><span class="rank-tag ${getRankClass(u.rangoKey)}">${esc(u.rangoTexto)}</span></td>
-              <td style="font-family:'JetBrains Mono',monospace; font-size:0.8rem;">${esc(u.gmail || "— sin asignar —")}</td>
-              <td style="white-space:nowrap; font-size:0.8rem;">${esc(u.ultimoIngreso || "Nunca")}</td>
-              <td style="white-space:nowrap;">
-                <button type="button" class="btn-mini btn-mini-ok" data-nick="${esc(u.nick)}" data-gmail="${esc(u.gmail || "")}" onclick="editarGmailPrompt(this.dataset.nick, this.dataset.gmail)">Gmail</button>
-                <button type="button" class="btn-mini btn-mini-del" ${confirmBajaNick === u.nick ? 'style="background:#9F1239;color:#FFF;"' : ""} data-nick="${esc(u.nick)}" onclick="bajaStaffUI(this.dataset.nick, 'staff')">${confirmBajaNick === u.nick ? "¿Seguro?" : "Baja"}</button>
-              </td>
-            </tr>`).join("")}</tbody>
+            <tbody>${cachedStaff.map(u => {
+              const safeId = esc(u.nick).replace(/[^a-zA-Z0-9_-]/g, "_");
+              return `<tr>
+                <td><strong style="color:var(--text-main);">${esc(u.nick)}</strong></td>
+                <td><span class="rank-tag ${getRankClass(u.rangoKey)}">${esc(u.rangoTexto)}</span></td>
+                <td id="gmail-cell-${safeId}" style="font-family:'JetBrains Mono',monospace; font-size:0.8rem;">
+                  <span>${esc(u.gmail || "— sin asignar —")}</span>
+                </td>
+                <td style="white-space:nowrap; font-size:0.8rem;">${esc(u.ultimoIngreso || "Nunca")}</td>
+                <td style="white-space:nowrap;">
+                  <button type="button" class="btn-mini btn-mini-ok" data-nick="${esc(u.nick)}" data-gmail="${esc(u.gmail || "")}" data-id="${safeId}" onclick="editarGmailInline(this.dataset.nick, this.dataset.gmail, this.dataset.id)">Gmail</button>
+                  <button type="button" class="btn-mini btn-mini-del" ${confirmBajaNick === u.nick ? 'style="background:#9F1239;color:#FFF;"' : ""} data-nick="${esc(u.nick)}" onclick="bajaStaffUI(this.dataset.nick, 'staff')">${confirmBajaNick === u.nick ? "¿Seguro?" : "Baja"}</button>
+                </td>
+              </tr>`;
+            }).join("")}</tbody>
           </table></div>`;
       }
 
@@ -1482,7 +1487,7 @@
           <div class="form-row" style="justify-content:space-between;">
             <span style="font-size:0.88rem; color:var(--text-muted);">Edita las métricas y guarda para recalcular fórmulas en Sheets.</span>
             <div style="display:flex; gap:8px;">
-              <button type="button" class="btn-mini btn-mini-ok" onclick="cargarManagementTab('sotw_edit')">🔄 Recargar</button>
+              <button type="button" class="btn-mini btn-mini-ok" onclick="cargarManagementTab('sotw_edit', null, true)">🔄 Recargar</button>
               <button type="button" class="btn-primary" style="padding:8px 16px; font-size:0.85rem;" onclick="guardarMetricasSotwUI()">☁️ Guardar y Recalcular</button>
             </div>
           </div>
@@ -1512,7 +1517,7 @@
         area.innerHTML = `
           <div class="form-row" style="justify-content:space-between;">
             <input id="log-filter" class="input-inline" placeholder="Filtrar por nick, correo o acción..." oninput="filtrarLogsUI(this.value)" style="min-width:260px;">
-            <button type="button" class="btn-mini btn-mini-ok" onclick="cargarManagementTab('logs')">🔄 Actualizar</button>
+            <button type="button" class="btn-mini btn-mini-ok" onclick="cargarManagementTab('logs', null, true)">🔄 Actualizar</button>
           </div>
           <div id="logs-table-wrap"></div>`;
         filtrarLogsUI("");
@@ -1595,7 +1600,7 @@
       const data = await apiCall({ action: "toggle_examen", nick, estado });
       if (!data.ok) throw new Error(data.error);
       showToast(data.message);
-      cargarManagementTab("examenes");
+      await cargarManagementTab("examenes", null, true);
     } catch (err) { showToast(err.message); }
   }
 
@@ -1604,7 +1609,7 @@
       const data = await apiCall({ action: "marcar_examen_revisado", id, nick });
       if (!data.ok) throw new Error(data.error);
       showToast(data.message);
-      cargarManagementTab("examenes");
+      await cargarManagementTab("examenes", null, true);
     } catch (err) { showToast(err.message); }
   }
 
@@ -1612,30 +1617,60 @@
     const nick = document.getElementById("st-nick").value.trim();
     const rango = document.getElementById("st-rango").value;
     const gmail = document.getElementById("st-gmail").value.trim();
+    const btn = document.getElementById("btn-guardar-staff");
     if (!nick) { showToast("Escribe un nick."); return; }
+
+    if (btn) { btn.disabled = true; btn.textContent = "Guardando..."; }
     try {
       const data = await apiCall({ action: "update_staff", sub: "upsert", nick, rango, gmail });
       if (!data.ok) throw new Error(data.error);
-      showToast(data.message);
-      cargarManagementTab("staff");
-    } catch (err) { showToast(err.message); }
+      showToast("✅ " + (data.message || "Guardado"));
+      await cargarManagementTab("staff", null, true);
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Guardar"; }
+    }
   }
 
-  async function editarGmailPrompt(nick, gmailActual) {
-    const nuevo = prompt(`Gmail autorizado para ${nick} (déjalo vacío para limpiar):`, gmailActual);
-    if (nuevo === null) return;
+  function editarGmailInline(nick, gmailActual, safeId) {
+    const cell = document.getElementById("gmail-cell-" + safeId);
+    if (!cell) return;
+    cell.innerHTML = `
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <input id="inp-gm-${safeId}" class="input-inline" type="email" value="${esc(gmailActual)}" placeholder="correo@gmail.com" style="min-width:190px; padding:5px 8px; font-size:0.8rem;">
+        <button type="button" class="btn-mini btn-mini-ok" onclick="guardarGmailInline('${esc(nick)}', '${safeId}')">✔</button>
+        <button type="button" class="btn-mini btn-mini-del" onclick="cancelarGmailInline('${esc(gmailActual)}', '${safeId}')">✕</button>
+      </div>`;
+    const inp = document.getElementById("inp-gm-" + safeId);
+    if (inp) { inp.focus(); inp.select(); }
+  }
+
+  function cancelarGmailInline(gmailActual, safeId) {
+    const cell = document.getElementById("gmail-cell-" + safeId);
+    if (cell) cell.innerHTML = `<span>${esc(gmailActual || "— sin asignar —")}</span>`;
+  }
+
+  async function guardarGmailInline(nick, safeId) {
+    const inp = document.getElementById("inp-gm-" + safeId);
+    if (!inp) return;
+    const nuevo = inp.value.trim();
+    inp.disabled = true;
     try {
-      const data = await apiCall({ action: "update_staff", sub: "set_gmail", nick, gmail: nuevo.trim() });
+      const data = await apiCall({ action: "update_staff", sub: "set_gmail", nick, gmail: nuevo });
       if (!data.ok) throw new Error(data.error);
-      showToast(data.message);
-      cargarManagementTab("staff");
-    } catch (err) { showToast(err.message); }
+      showToast("✅ Gmail actualizado para " + nick);
+      await cargarManagementTab("staff", null, true);
+    } catch (err) {
+      inp.disabled = false;
+      showToast(err.message);
+    }
   }
 
   async function bajaStaffUI(nick, returnTab) {
     if (confirmBajaNick !== nick) {
       confirmBajaNick = nick;
-      cargarManagementTab(returnTab);
+      await cargarManagementTab(returnTab, null, true);
       setTimeout(() => {
         if (confirmBajaNick === nick) { confirmBajaNick = null; }
       }, 4500);
@@ -1646,7 +1681,7 @@
       const data = await apiCall({ action: "update_staff", sub: "delete", nick });
       if (!data.ok) throw new Error(data.error);
       showToast(data.message);
-      cargarManagementTab(returnTab);
+      await cargarManagementTab(returnTab, null, true);
     } catch (err) { showToast(err.message); }
   }
 
@@ -1668,7 +1703,7 @@
       const data = await apiCall({ action: "save_sotw_metricas", datos });
       if (!data.ok) throw new Error(data.error);
       showToast(data.message);
-      cargarManagementTab("sotw_edit");
+      await cargarManagementTab("sotw_edit", null, true);
     } catch (err) { showToast(err.message); }
   }
 
@@ -1704,7 +1739,7 @@
       currentMantenimiento = Boolean(data.mantenimiento);
       document.getElementById("mant-banner").style.display = currentMantenimiento ? "block" : "none";
       showToast(data.message);
-      cargarManagementTab("sistema");
+      await cargarManagementTab("sistema", null, true);
     } catch (err) { showToast(err.message); }
   }
 
