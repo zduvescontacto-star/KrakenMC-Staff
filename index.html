@@ -3,65 +3,1397 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KrakenMC Staff • Portal Interno</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+<title>KrakenMC Staff &bull; Portal Interno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
+  :root {
+    --bg-abyss: #F0F6FC;
+    --bg-card: rgba(255, 255, 255, 0.90);
+    --bg-input: #F7FAFE;
+    --accent-main: #4A90E2;
+    --accent-deep: #2B6CB0;
+    --accent-dim: #E1EFFC;
+    --accent-sec: #7AC7C4;
+    --text-main: #1E293B;
+    --text-muted: #64748B;
+    --border-soft: rgba(74, 144, 226, 0.18);
+    --danger: #E11D48;
+    --success: #059669;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  html, body {
+    background: transparent;
+    color: var(--text-main);
+    margin: 0;
+    padding: 20px;
     min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    font-family: 'Inter', -apple-system, sans-serif;
+    overflow-x: hidden;
+    transition: background 0.6s ease;
+  }
+
+  h1, h2, h3, .card-title, .score-circle { font-family: 'Outfit', sans-serif; }
+  code, .cmd-code, .ex-box code { font-family: 'JetBrains Mono', monospace; }
+
+  .ocean-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 38%, #7DD3FC 78%, #38BDF8 100%);
+    transition: opacity 0.5s ease;
+  }
+
+  .ocean-rays {
+    position: absolute; top: -20%; left: -10%; width: 120%; height: 85%;
+    background: repeating-linear-gradient(105deg, rgba(255,255,255,0.34) 0px, rgba(255,255,255,0.34) 35px, transparent 35px, transparent 95px);
+    filter: blur(10px);
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+    animation: swayRays 8s ease-in-out infinite alternate;
+  }
+  @keyframes swayRays { from { transform: translateX(-18px) skewX(-3deg); } to { transform: translateX(18px) skewX(3deg); } }
+
+  .ocean-floor { position: absolute; bottom: 0; left: 0; width: 100%; height: 270px; opacity: 0.55; }
+  .ocean-sparkles {
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle at 14% 28%, rgba(255,255,255,0.75) 0px, rgba(255,255,255,0.75) 2px, transparent 3px),
+      radial-gradient(circle at 22% 64%, rgba(255,255,255,0.6) 0px, rgba(255,255,255,0.6) 3px, transparent 4px),
+      radial-gradient(circle at 86% 24%, rgba(255,255,255,0.75) 0px, rgba(255,255,255,0.75) 2.5px, transparent 3.5px),
+      radial-gradient(circle at 79% 68%, rgba(255,255,255,0.65) 0px, rgba(255,255,255,0.65) 2px, transparent 3px),
+      radial-gradient(circle at 10% 48%, rgba(224,242,254,0.8) 0px, rgba(224,242,254,0.8) 4px, transparent 5px),
+      radial-gradient(circle at 90% 46%, rgba(224,242,254,0.8) 0px, rgba(224,242,254,0.8) 4px, transparent 5px);
+    animation: twinkleOcean 5s ease-in-out infinite alternate;
+  }
+  @keyframes twinkleOcean { from { opacity: 0.45; transform: translateY(0px); } to { opacity: 0.95; transform: translateY(-6px); } }
+
+  .ocean-fish-school { position: absolute; width: 140px; height: 60px; opacity: 0.24; pointer-events: none; }
+  .fish-school-left { top: 26%; left: -160px; animation: swimRight 26s linear infinite; }
+  .fish-school-right { bottom: 28%; right: -160px; transform: scaleX(-1); animation: swimLeft 32s linear infinite 4s; }
+  @keyframes swimRight { 0% { transform: translateX(0) translateY(0); } 50% { transform: translateX(calc(50vw + 80px)) translateY(-10px); } 100% { transform: translateX(calc(100vw + 320px)) translateY(4px); } }
+  @keyframes swimLeft { 0% { transform: scaleX(-1) translateX(0) translateY(0); } 50% { transform: scaleX(-1) translateX(calc(50vw + 80px)) translateY(8px); } 100% { transform: scaleX(-1) translateX(calc(100vw + 320px)) translateY(-6px); } }
+
+  body.in-portal { background: linear-gradient(135deg, #EFF6FF 0%, #E0F2FE 48%, #CCFBF1 100%) fixed; }
+  body.in-portal .ocean-bg, body.in-portal .login-wrapper { display: none !important; }
+
+  #bubble-layer { position: fixed; inset: 0; z-index: 9999; pointer-events: none; overflow: hidden; }
+  #watermark-layer { position: fixed; inset: 0; z-index: 9990; pointer-events: none; display: none; background-repeat: repeat; }
+  body.in-portal #watermark-layer { display: block; }
+
+  .sea-bubble {
+    position: absolute; bottom: -90px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), rgba(186,230,253,0.55) 55%, rgba(56,189,248,0.25));
+    border: 1.5px solid rgba(255,255,255,0.85);
+    box-shadow: inset 0 0 10px rgba(255,255,255,0.9), 0 4px 14px rgba(2,132,199,0.2);
+    animation: riseBubble var(--dur, 1.1s) cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  }
+  @keyframes riseBubble {
+    0% { transform: translateY(0) translateX(0) scale(0.65); opacity: 0; }
+    12% { opacity: 0.98; }
+    60% { transform: translateY(-65vh) translateX(var(--drift, 20px)) scale(1.05); opacity: 0.95; }
+    100% { transform: translateY(-120vh) translateX(calc(var(--drift, 20px) * -0.7)) scale(1.18); opacity: 0; }
+  }
+
+  .login-wrapper {
+    min-height: calc(100vh - 40px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; position: relative; z-index: 1;
+  }
+  #login-screen {
+    width: 100%; max-width: 430px; background: rgba(255,255,255,0.94); backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.98); border-radius: 22px; padding: 36px 34px;
+    box-shadow: 0 22px 48px rgba(3,105,161,0.16); text-align: center;
+  }
+  .login-footer-pill {
+    background: rgba(255,255,255,0.72); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.85);
+    color: #0369A1; font-size: 0.78rem; font-weight: 600; padding: 7px 16px; border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(3,105,161,0.08);
+  }
+  .login-brand-logo {
+    width: 96px; height: 96px; object-fit: contain; margin: 0 auto 8px; display: block;
+    filter: drop-shadow(0 6px 14px rgba(37,99,235,0.22));
+    animation: floatLogo 3.4s ease-in-out infinite alternate;
+  }
+  @keyframes floatLogo { from { transform: translateY(0px); } to { transform: translateY(-5px); } }
+
+  #login-screen h1 {
+    font-size: 1.65rem; font-weight: 800;
+    background: linear-gradient(135deg, #2563EB 0%, #0D9488 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 4px; letter-spacing: -0.3px;
+  }
+  #login-screen p.subtitle { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 22px; }
+  #google-btn-container { display: flex; justify-content: center; min-height: 44px; margin: 8px 0 6px; }
+  .login-sec-note { font-size: 0.75rem; color: var(--text-muted); margin-top: 14px; line-height: 1.45; }
+  #error-msg { color: var(--danger); font-size: 0.85rem; font-weight: 600; margin-top: 14px; min-height: 20px; line-height: 1.4; }
+  #login-loading { display: none; font-size: 0.85rem; color: var(--accent-deep); font-weight: 600; margin-top: 12px; }
+
+  #mant-overlay {
+    display: none; position: fixed; inset: 0; z-index: 10000;
+    align-items: center; justify-content: center; padding: 24px;
     background: linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 45%, #7DD3FC 100%);
   }
-  .card {
-    max-width: 440px;
-    width: 100%;
-    background: rgba(255, 255, 255, 0.94);
-    border: 1px solid rgba(255, 255, 255, 0.98);
-    border-radius: 22px;
-    padding: 36px 30px;
-    text-align: center;
-    box-shadow: 0 22px 48px rgba(3, 105, 161, 0.16);
+  .mant-card {
+    max-width: 440px; width: 100%; background: rgba(255,255,255,0.95); border-radius: 22px;
+    padding: 36px 30px; text-align: center; box-shadow: 0 22px 48px rgba(3,105,161,0.18);
   }
-  img {
-    width: 88px;
-    height: 88px;
-    object-fit: contain;
-    margin: 0 auto 12px;
-    display: block;
-    filter: drop-shadow(0 6px 14px rgba(37, 99, 235, 0.22));
-  }
-  h1 {
-    font-family: 'Outfit', sans-serif;
-    font-size: 1.55rem;
-    font-weight: 800;
+  .mant-card img { width: 84px; height: 84px; object-fit: contain; margin: 0 auto 12px; display: block; }
+  .mant-card h2 {
+    font-size: 1.5rem; font-weight: 800;
     background: linear-gradient(135deg, #2563EB 0%, #0D9488 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    margin-bottom: 10px;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px;
   }
-  p { color: #475569; font-size: 0.93rem; line-height: 1.55; margin-bottom: 18px; }
-  .pill {
-    display: inline-block;
+  .mant-card p { color: #475569; font-size: 0.92rem; line-height: 1.55; margin-bottom: 16px; }
+  .mant-bypass-btn {
+    background: none; border: none; color: #64748B; font-size: 0.78rem; cursor: pointer;
+    text-decoration: underline; margin-top: 14px; display: inline-block;
+  }
+
+  #mant-banner {
+    display: none; background: #FFFBEB; border: 1px solid #FCD34D; color: #92400E;
+    padding: 10px 16px; border-radius: 12px; font-size: 0.85rem; font-weight: 700;
+    margin-bottom: 14px; text-align: center;
+  }
+
+  #portal-screen { display: none; max-width: 1080px; margin: 0 auto; position: relative; z-index: 2; }
+  .topbar, .nav-tabs, .section-panel {
+    background: var(--bg-card); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 8px 28px rgba(74,144,226,0.08);
+  }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    border-radius: 16px; padding: 12px 20px; margin-bottom: 18px; flex-wrap: wrap; gap: 16px;
+  }
+  .topbar-brand { display: flex; align-items: center; gap: 12px; }
+  .topbar-logo { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(37,99,235,0.16)); }
+  .topbar-brand-text { display: flex; flex-direction: column; gap: 2px; }
+  .topbar-brand-title {
+    font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.12rem; line-height: 1.1;
+    background: linear-gradient(135deg, #2563EB 0%, #0D9488 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .topbar-brand-sub { font-size: 0.74rem; font-weight: 600; color: var(--text-muted); }
+  .topbar-right { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+  .user-pill {
+    display: flex; align-items: center; gap: 11px; background: var(--bg-input);
+    border: 1px solid var(--border-soft); padding: 6px 8px; border-radius: 13px;
+  }
+  .user-pill img { width: 38px; height: 38px; border-radius: 9px; border: 1px solid #BAE6FD; }
+  .user-pill-info { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding-right: 4px; }
+  .user-pill-divider { width: 1px; height: 28px; background: var(--border-soft); }
+  .btn-logout-icon {
+    display: flex; align-items: center; justify-content: center; width: 34px; height: 34px;
+    border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--text-muted); cursor: pointer; transition: all 0.2s;
+  }
+  .btn-logout-icon:hover { background: #FFF1F2; border-color: #FECDD3; color: var(--danger); }
+
+  .rank-tag {
+    background: linear-gradient(135deg, #E0F2FE 0%, #CCFBF1 100%); color: #0369A1;
+    border: 1px solid #BAE6FD; font-size: 0.72rem; font-weight: 700; padding: 3px 11px;
+    border-radius: 20px; letter-spacing: 0.5px; display: inline-block;
+  }
+  .rank-thelper  { background: linear-gradient(135deg, #DCFCE7 0%, #BBF7D0 100%); color: #14532D; border-color: #86EFAC; }
+  .rank-soporte  { background: linear-gradient(135deg, #FEF9C3 0%, #FDE68A 100%); color: #713F12; border-color: #FCD34D; }
+  .rank-mod      { background: linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%); color: #0C4A6E; border-color: #7DD3FC; }
+  .rank-modplus  { background: linear-gradient(135deg, #DBEAFE 0%, #93C5FD 100%); color: #1E3A8A; border-color: #60A5FA; }
+  .rank-srmod    { background: linear-gradient(135deg, #F3E8FF 0%, #E9D5FF 100%); color: #581C87; border-color: #D8B4FE; }
+  .rank-jradmin  { background: linear-gradient(135deg, #EDE9FE 0%, #C4B5FD 100%); color: #3B0764; border-color: #A78BFA; }
+  .rank-admin    { background: linear-gradient(135deg, #FFE4E6 0%, #FECDD3 100%); color: #881337; border-color: #FDA4AF; }
+  .rank-sradmin  { background: linear-gradient(135deg, #FEE2E2 0%, #FCA5A5 100%); color: #7F1D1D; border-color: #F87171; }
+  .rank-manager  { background: linear-gradient(135deg, #E0F2FE 0%, #CCFBF1 100%); color: #0369A1; border-color: #BAE6FD; }
+  .rank-operador { background: linear-gradient(135deg, #FFEDD5 0%, #FED7AA 100%); color: #7C2D12; border-color: #FDBA74; }
+  .rank-founder  { background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%); color: #92400E; border: 1px solid #F59E0B; }
+
+  .nav-tabs { position: relative; display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; padding: 8px; border-radius: 14px; }
+  .nav-glider {
+    position: absolute; top: 0; left: 0; border-radius: 10px;
     background: linear-gradient(135deg, #E0F2FE 0%, #CCFBF1 100%);
-    color: #0369A1;
-    border: 1px solid #BAE6FD;
-    font-size: 0.78rem;
-    font-weight: 700;
-    padding: 6px 14px;
-    border-radius: 999px;
+    box-shadow: 0 2px 10px rgba(74,144,226,0.14); pointer-events: none; z-index: 0; opacity: 0;
+    transition: transform 0.34s cubic-bezier(0.22,1,0.36,1), width 0.34s cubic-bezier(0.22,1,0.36,1), height 0.34s cubic-bezier(0.22,1,0.36,1), opacity 0.2s ease;
   }
+  .nav-btn {
+    position: relative; z-index: 1; background: transparent; color: var(--text-muted);
+    border: none; padding: 10px 16px; border-radius: 10px; cursor: pointer;
+    font-family: 'Outfit', sans-serif; font-size: 0.92rem; font-weight: 600; transition: color 0.2s, background 0.2s;
+  }
+  .nav-btn:hover:not(.active) { background: rgba(247,250,254,0.75); color: var(--text-main); }
+  .nav-btn.active { background: transparent; color: var(--accent-deep); }
+
+  .section-panel { display: none; border-radius: 16px; padding: 28px; animation: fadeIn 0.25s ease; }
+  .section-panel.active { display: block; }
+  .section-panel h2 { color: var(--text-main); margin-bottom: 14px; font-size: 1.45rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .section-panel h2::before {
+    content: ""; display: inline-block; width: 6px; height: 22px;
+    background: linear-gradient(180deg, #5B9DF9, #56C2C9); border-radius: 4px;
+  }
+  .section-panel p { color: var(--text-muted); line-height: 1.65; margin-bottom: 15px; font-size: 0.94rem; }
+
+  .subnav-tabs {
+    display: flex; gap: 6px; flex-wrap: wrap; background: var(--bg-abyss); padding: 6px;
+    border-radius: 12px; border: 1px solid var(--border-soft); margin-bottom: 22px;
+  }
+  .subnav-btn {
+    background: transparent; color: var(--text-muted); border: none; padding: 8px 16px;
+    border-radius: 8px; cursor: pointer; font-size: 0.86rem; font-weight: 600; transition: all 0.2s;
+  }
+  .subnav-btn:hover { color: var(--text-main); }
+  .subnav-btn.active { background: #FFFFFF; color: var(--accent-deep); box-shadow: 0 2px 8px rgba(74,144,226,0.1); }
+  .sub-panel { display: none; animation: fadeIn 0.2s ease; }
+  .sub-panel.active { display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 18px 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 18px 0; }
+  .info-card {
+    background: var(--bg-input); border: 1px solid var(--border-soft); border-radius: 12px; padding: 18px;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  }
+  .info-card:hover { transform: translateY(-2px); border-color: rgba(74,144,226,0.48); box-shadow: 0 8px 20px rgba(74,144,226,0.14); }
+  .info-card.highlight-cyan { background: linear-gradient(145deg, #F0F9FF 0%, #F0FDFA 100%); border-color: #BAE6FD; }
+  .info-card.highlight-danger { background: #FFF8F9; border-color: #FECDD3; }
+  .info-card.highlight-warn { background: #FFFBEB; border-color: #FDE68A; }
+
+  .btn-primary {
+    padding: 11px 18px; background: linear-gradient(135deg, #5B9DF9 0%, #56C2C9 100%);
+    color: #FFFFFF; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.9rem;
+    border: none; border-radius: 10px; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(91,157,249,0.28); transition: transform 0.15s, filter 0.2s;
+  }
+  .btn-primary:hover { filter: brightness(1.04); transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+  .btn-danger { background: linear-gradient(135deg, #F43F5E 0%, #E11D48 100%); }
+  .btn-mini { padding: 6px 12px; border-radius: 8px; border: none; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-mini-ok { background: #E0F2FE; color: #0369A1; }
+  .btn-mini-warn { background: #FEF3C7; color: #92400E; }
+  .btn-mini-del { background: #FFE4E6; color: #BE123C; }
+
+  .input-inline, .sotw-input, .sotw-select {
+    padding: 7px 10px; border: 1px solid var(--border-soft); border-radius: 8px;
+    background: #FFFFFF; font-size: 0.84rem; color: var(--text-main); outline: none;
+  }
+  .sotw-input { width: 60px; text-align: center; font-family: 'JetBrains Mono', monospace; }
+  .input-inline:focus, .sotw-input:focus, .sotw-select:focus { border-color: var(--accent-main); box-shadow: 0 0 0 2px rgba(74,144,226,0.16); }
+
+  .table-wrap { width: 100%; overflow-x: auto; margin-top: 10px; }
+  .rename-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.86rem; }
+  .rename-table th {
+    background: var(--bg-abyss); color: var(--text-main); font-family: 'Outfit', sans-serif;
+    text-align: left; padding: 10px 11px; border-bottom: 2px solid var(--border-soft); white-space: nowrap;
+  }
+  .rename-table td { padding: 10px 11px; border-bottom: 1px solid var(--border-soft); color: var(--text-muted); vertical-align: middle; }
+  .rename-table tr:hover td { background: var(--bg-input); }
+
+  .sanction-row-card {
+    background: #FFFFFF; border: 1px solid var(--border-soft); border-left: 5px solid var(--accent-main);
+    border-radius: 14px; padding: 18px 20px; margin-bottom: 14px;
+    display: grid; grid-template-columns: 1fr 1.15fr; gap: 22px; align-items: start;
+  }
+  .sanction-row-card.ban-mode { border-color: #E9D5FF; border-left: 5px solid #881337; background: linear-gradient(180deg,#FFF9FB 0%,#FAF8FF 100%); }
+  @media (max-width: 760px) { .sanction-row-card { grid-template-columns: 1fr; gap: 14px; } }
+  .tier-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+  .tier-list li { font-size: 0.88rem; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 4px 8px; background: #F8FAFC; border-radius: 8px; border: 1px solid #E2E8F0; }
+  .sanction-right { border-left: 1px dashed #CBD5E1; padding-left: 18px; }
+  @media (max-width: 760px) { .sanction-right { border-left: none; border-top: 1px dashed #CBD5E1; padding-left: 0; padding-top: 12px; } }
+
+  .sotw-podium { display: flex; justify-content: center; align-items: flex-end; gap: 14px; margin: 14px 0 22px; flex-wrap: wrap; }
+  .podium-card {
+    position: relative; overflow: hidden; min-width: 150px; padding: 16px 18px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #F0F9FF 100%); border: 1px solid #BAE6FD;
+    border-radius: 16px; text-align: center; box-shadow: 0 8px 20px rgba(74,144,226,0.12);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .podium-skin { width: 58px; height: 58px; border-radius: 12px; margin: 0 auto 8px; display: block; background: #FFF; border: 1px solid var(--border-soft); }
+  .podium-card.podium-1 { border: 2px solid #FBBF24; background: linear-gradient(180deg,#FFFBEB 0%,#FEF3C7 100%); box-shadow: 0 12px 28px rgba(245,158,11,0.26); }
+  .podium-card.podium-1::after {
+    content: ""; position: absolute; top: -30%; left: -130%; width: 65%; height: 160%;
+    background: linear-gradient(115deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.78) 50%, rgba(255,255,255,0) 100%);
+    transform: skewX(-22deg); pointer-events: none; animation: goldShimmer 3.2s ease-in-out infinite;
+  }
+  @keyframes goldShimmer { 0% { left: -130%; } 35% { left: 170%; } 100% { left: 170%; } }
+  .podium-card.podium-2 { border: 1.5px solid #94A3B8; }
+  .podium-card.podium-3 { border: 1.5px solid #D97706; }
+  .podium-medal { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 0.85rem; margin-bottom: 6px; display: block; }
+  .gold-sparkle { position: absolute; pointer-events: none; font-size: 14px; z-index: 6; animation: floatSparkle 0.95s ease-out forwards; }
+  @keyframes floatSparkle { 0% { opacity: 0; transform: translateY(0) scale(0.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-40px) scale(1.2) rotate(25deg); } }
+
+  .staff-roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; margin: 12px 0 24px; }
+  .staff-roster-card {
+    position: relative; overflow: hidden; background: linear-gradient(180deg,#FFFFFF 0%,#F8FAFC 100%);
+    border: 1.5px solid var(--border-soft); border-radius: 18px; padding: 24px 16px 20px;
+    display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(15,23,42,0.05); transition: transform 0.24s, box-shadow 0.24s, border-color 0.24s;
+  }
+  .staff-roster-card:hover { transform: translateY(-4px); border-color: #60A5FA; box-shadow: 0 12px 26px rgba(74,144,226,0.18); }
+  .staff-rank-icon { position: absolute; top: 12px; right: 12px; font-size: 1.05rem; z-index: 2; }
+  .staff-roster-card.card-founder { background: linear-gradient(180deg,#FFFDF5 0%,#FEF3C7 100%); border-color: #FBBF24; }
+  .staff-roster-card.card-operador { background: linear-gradient(180deg,#FFFFFF 0%,#FFF7ED 100%); border-color: #FDBA74; }
+  .staff-roster-card.card-manager { background: linear-gradient(180deg,#FFFFFF 0%,#ECFEFF 100%); border-color: #67E8F9; }
+  .staff-roster-card.card-sradmin { background: linear-gradient(180deg,#FFFFFF 0%,#FEF2F2 100%); border-color: #FCA5A5; }
+  .staff-roster-card.card-admin { background: linear-gradient(180deg,#FFFFFF 0%,#FFF1F2 100%); border-color: #FDA4AF; }
+  .staff-roster-card.card-jradmin { background: linear-gradient(180deg,#FFFFFF 0%,#F5F3FF 100%); border-color: #C4B5FD; }
+  .staff-roster-card.card-srmod { background: linear-gradient(180deg,#FFFFFF 0%,#FAF5FF 100%); border-color: #D8B4FE; }
+  .staff-roster-card.card-modplus { background: linear-gradient(180deg,#FFFFFF 0%,#EFF6FF 100%); border-color: #93C5FD; }
+  .staff-roster-card.card-mod { background: linear-gradient(180deg,#FFFFFF 0%,#F0F9FF 100%); border-color: #7DD3FC; }
+  .staff-roster-card.card-soporte { background: linear-gradient(180deg,#FFFFFF 0%,#FEFCE8 100%); border-color: #FDE047; }
+  .staff-roster-card.card-thelper { background: linear-gradient(180deg,#FFFFFF 0%,#F0FDF4 100%); border-color: #86EFAC; }
+  .staff-roster-skin { width: 96px; height: 128px; object-fit: contain; margin-bottom: 12px; filter: drop-shadow(0 6px 10px rgba(15,23,42,0.18)); }
+  .staff-roster-nick { font-family: 'Outfit', sans-serif; font-size: 1.14rem; font-weight: 800; margin-bottom: 7px; }
+  .staff-role-sub { margin-top: 8px; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+
+  .quiz-card {
+    background: #FFFFFF; border: 1px solid var(--border-soft); border-radius: 12px;
+    padding: 16px 18px; margin-bottom: 14px;
+  }
+  .quiz-card.q-ok { border-color: #34D399; background: #ECFDF5; }
+  .quiz-card.q-bad { border-color: #FB7185; background: #FFF1F2; }
+  .quiz-opt {
+    display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; margin-top: 6px;
+    background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; cursor: pointer; font-size: 0.89rem;
+  }
+  .quiz-opt:hover { background: #E0F2FE; border-color: #BAE6FD; }
+  .quiz-textarea { width: 100%; min-height: 90px; margin-top: 8px; padding: 10px; border: 1px solid var(--border-soft); border-radius: 8px; font-size: 0.89rem; }
+  .quiz-exp { margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-size: 0.84rem; background: rgba(255,255,255,0.85); border-left: 3px solid var(--accent-main); }
+
+  .log-badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .lb-login { background: #DCFCE7; color: #166534; }
+  .lb-deny { background: #FFE4E6; color: #9F1239; }
+  .lb-open { background: #E0F2FE; color: #075985; }
+  .lb-exam { background: #F3E8FF; color: #6B21A8; }
+  .lb-admin { background: #FEF3C7; color: #92400E; }
+
+  .copy-toast {
+    position: fixed; bottom: 22px; right: 22px; background: #0F172A; color: #F8FAFC;
+    padding: 10px 16px; border-radius: 10px; font-size: 0.84rem; font-weight: 600;
+    box-shadow: 0 10px 24px rgba(15,23,42,0.25); z-index: 10002;
+  }
+  .form-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .empty-state { padding: 20px; text-align: center; color: var(--text-muted); font-size: 0.9rem; background: var(--bg-input); border-radius: 12px; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 </style>
 </head>
 <body>
-  <div class="card">
+
+<div class="ocean-bg" id="ocean-bg">
+  <div class="ocean-rays"></div>
+  <div class="ocean-sparkles"></div>
+  <svg class="ocean-fish-school fish-school-left" viewBox="0 0 140 60" fill="none">
+    <path d="M45 20 C58 12, 72 12, 82 20 C72 28, 58 28, 45 20 Z M45 20 L34 13 L37 20 L34 27 Z" fill="#0369A1"/>
+    <path d="M92 14 C101 8, 111 8, 118 14 C111 20, 101 20, 92 14 Z M92 14 L84 9 L86 14 L84 19 Z" fill="#0284C7"/>
+    <path d="M78 38 C88 31, 99 31, 107 38 C99 45, 88 45, 78 38 Z M78 38 L69 32 L72 38 L69 44 Z" fill="#0369A1"/>
+  </svg>
+  <svg class="ocean-fish-school fish-school-right" viewBox="0 0 140 60" fill="none">
+    <path d="M50 24 C64 15, 79 15, 90 24 C79 33, 64 33, 50 24 Z M50 24 L38 16 L41 24 L38 32 Z" fill="#0369A1"/>
+    <path d="M98 36 C107 30, 117 30, 124 36 C117 42, 107 42, 98 36 Z M98 36 L90 31 L92 36 L90 41 Z" fill="#0284C7"/>
+  </svg>
+  <svg class="ocean-floor" viewBox="0 0 1440 280" preserveAspectRatio="none">
+    <path fill="#0284C7" opacity="0.45" d="M0,180 C280,115 520,235 840,175 C1120,125 1300,200 1440,165 L1440,280 L0,280 Z"></path>
+    <path fill="#0369A1" opacity="0.65" d="M0,215 C340,170 620,255 980,205 C1220,170 1350,225 1440,205 L1440,280 L0,280 Z"></path>
+  </svg>
+</div>
+
+<div id="bubble-layer"></div>
+<div id="watermark-layer"></div>
+
+<div id="mant-overlay">
+  <div class="mant-card">
     <img src="https://i.postimg.cc/VN1xrLTM/KRAKENLOGO.png" alt="KrakenMC Logo">
-    <h1>Guía en Mantenimiento</h1>
-    <p>Estamos migrando el portal al nuevo inicio de sesión con Google. Vuelve a intentarlo en unos momentos.</p>
-    <span class="pill">🛠️ KrakenMC • Staff Team</span>
+    <h2>Guía en Mantenimiento</h2>
+    <p id="mant-overlay-msg">Estamos aplicando mejoras en el portal interno del Staff Team. Vuelve a intentarlo más tarde.</p>
+    <span class="rank-tag">🛠️ KrakenMC • Staff Team</span><br>
+    <button type="button" class="mant-bypass-btn" onclick="cerrarMantOverlay()">Acceso Management</button>
   </div>
+</div>
+
+<div class="login-wrapper">
+  <div id="login-screen">
+    <img class="login-brand-logo" src="https://i.postimg.cc/VN1xrLTM/KRAKENLOGO.png" alt="KrakenMC Logo">
+    <h1>KrakenMC Staff</h1>
+    <p class="subtitle">Portal Interno &bull; Acceso con Google</p>
+
+    <div id="google-btn-container"></div>
+    <div id="login-loading">⏳ Verificando cuenta autorizada...</div>
+    <div id="error-msg"></div>
+
+    <div class="login-sec-note">
+      Acceso exclusivo para cuentas registradas por Management.<br>
+      Por seguridad interna se registran tu correo, fecha/hora de acceso y secciones abiertas.
+    </div>
+  </div>
+
+  <div class="login-footer-pill">
+    🌊 KrakenMC Network &bull; Guía Oficial del Staff
+  </div>
+</div>
+
+<div id="portal-screen">
+  <div id="mant-banner">⚠️ Modo mantenimiento ACTIVADO: solo Management puede ver el portal.</div>
+
+  <div class="topbar">
+    <div class="topbar-brand">
+      <img class="topbar-logo" src="https://i.postimg.cc/VN1xrLTM/KRAKENLOGO.png" alt="KrakenMC">
+      <div class="topbar-brand-text">
+        <span class="topbar-brand-title">KrakenMC</span>
+        <span class="topbar-brand-sub">Guía Oficial del Staff</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="user-pill">
+        <img id="user-avatar" src="" alt="Avatar" onerror="this.onerror=null;this.src='https://minotar.net/helm/MHF_Steve/64.png';">
+        <div class="user-pill-info">
+          <strong id="display-nick" style="font-size:0.96rem; line-height:1.1;"></strong>
+          <span id="display-rango" class="rank-tag"></span>
+        </div>
+        <div class="user-pill-divider"></div>
+        <button type="button" class="btn-logout-icon" onclick="cerrarSesion()" title="Cerrar sesión" aria-label="Cerrar sesión">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dynamic-nav" class="nav-tabs"></div>
+  <div id="dynamic-content"></div>
+</div>
+
+<script>
+  // =========================================================================
+  // CONFIGURACIÓN (solo pega tu URL /exec de Apps Script)
+  // =========================================================================
+  const GOOGLE_CLIENT_ID = "764772972381-6h886d99eiqlvmpmt1c614mdlhiof7oj.apps.googleusercontent.com";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwwIFcI6ba4WENcZ9wQgubiwJFjUn323EnF2eAYpAr9fXycIMGltF8GCrmDA_qZDVcWMg/exec";
+
+  const SESSION_KEY = "kraken_session_token_v2";
+  const RANGOS_LIST = ["THELPER", "SOPORTE", "MOD", "MOD+", "SRMOD", "JRADMIN", "ADMIN", "SRADMIN", "MANAGER", "OPERADOR", "FOUNDER"];
+
+  let currentUser = null;
+  let currentMantenimiento = false;
+  let cachedSotw = [];
+  let cachedStaff = [];
+  let cachedLogs = [];
+  let activeQuiz = null;
+
+  // =========================================================================
+  // UTILIDADES
+  // =========================================================================
+  function esc(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeUrl(url) {
+    const u = String(url || "").trim();
+    return /^https?:\/\//i.test(u) ? u : "";
+  }
+
+  function showToast(text) {
+    const prev = document.querySelector(".copy-toast");
+    if (prev) prev.remove();
+    const toast = document.createElement("div");
+    toast.className = "copy-toast";
+    toast.textContent = text;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2200);
+  }
+
+  function lanzarBurbujas() {
+    const layer = document.getElementById("bubble-layer");
+    if (!layer) return;
+    for (let i = 0; i < 18; i++) {
+      const b = document.createElement("span");
+      b.className = "sea-bubble";
+      const size = 14 + Math.random() * 44;
+      b.style.width = size + "px";
+      b.style.height = size + "px";
+      b.style.left = (Math.random() * 100) + "vw";
+      b.style.setProperty("--dur", (0.9 + Math.random() * 0.9) + "s");
+      b.style.setProperty("--drift", (Math.random() * 60 - 30) + "px");
+      layer.appendChild(b);
+      setTimeout(() => b.remove(), 2000);
+    }
+  }
+
+  function aplicarWatermark(user) {
+    const wm = document.getElementById("watermark-layer");
+    if (!wm || !user) return;
+    const hoy = new Date().toISOString().slice(0, 10);
+    const texto = `${user.nick} • ${user.email} • ${hoy}`
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="380" height="220">` +
+      `<text x="20" y="120" fill="#0F172A" fill-opacity="0.045" font-family="Arial, sans-serif" font-size="14" font-weight="700" transform="rotate(-22 190 110)">${texto}</text>` +
+      `</svg>`;
+    wm.style.backgroundImage = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+  }
+
+  function getRankClass(rango) {
+    const r = String(rango || "").toUpperCase().replace(/\s+/g, "");
+    if (r === "FOUNDER") return "rank-founder";
+    if (r === "OPERADOR") return "rank-operador";
+    if (r === "MANAGER") return "rank-manager";
+    if (r === "SRADMIN") return "rank-sradmin";
+    if (r === "ADMIN") return "rank-admin";
+    if (r === "JRADMIN") return "rank-jradmin";
+    if (r === "SRMOD") return "rank-srmod";
+    if (r === "MOD+" || r === "MODPLUS") return "rank-modplus";
+    if (r === "MOD") return "rank-mod";
+    if (r === "SOPORTE") return "rank-soporte";
+    if (r === "THELPER") return "rank-thelper";
+    return "";
+  }
+
+  function getRankStyleConfig(rankText) {
+    const r = String(rankText || "").toLowerCase().replace(/[^a-z+]/g, "");
+    if (r.includes("founder"))  return { cls: "card-founder",  icon: "👑", sub: "Fundador • KrakenMC" };
+    if (r.includes("operador")) return { cls: "card-operador", icon: "⚙️", sub: "Administración • Equipo Staff" };
+    if (r.includes("manager"))  return { cls: "card-manager",  icon: "🧭", sub: "Gestión • Equipo Staff" };
+    if (r.includes("sradmin"))  return { cls: "card-sradmin",  icon: "🛡️", sub: "Dirección • Red" };
+    if (r.includes("jradmin"))  return { cls: "card-jradmin",  icon: "🔰", sub: "Sub-Administración" };
+    if (r.includes("admin"))    return { cls: "card-admin",    icon: "⚔️", sub: "Administración" };
+    if (r.includes("srmod"))    return { cls: "card-srmod",    icon: "🔮", sub: "Rollbacks & Moderación" };
+    if (r.includes("mod+"))     return { cls: "card-modplus",  icon: "🔨", sub: "Moderación avanzada" };
+    if (r.includes("mod"))      return { cls: "card-mod",      icon: "⚖️", sub: "Moderación básica" };
+    if (r.includes("soporte"))  return { cls: "card-soporte",  icon: "🎫", sub: "Atención & Tickets" };
+    if (r.includes("helper"))   return { cls: "card-thelper",  icon: "🌱", sub: "Staff en Prueba" };
+    return { cls: "", icon: "🌊", sub: "Equipo Staff" };
+  }
+
+  function formatearRangoBonito(key) {
+    const mapa = {
+      FOUNDER: "Founder", OPERADOR: "Operador", MANAGER: "Manager",
+      SRADMIN: "SrAdmin", ADMIN: "Admin", JRADMIN: "JrAdmin",
+      SRMOD: "SrMod", "MOD+": "Mod+", MOD: "Mod",
+      SOPORTE: "Soporte", THELPER: "T-Helper"
+    };
+    return mapa[key] || key;
+  }
+
+  function setError(msg) {
+    const el = document.getElementById("error-msg");
+    if (el) el.textContent = msg || "";
+  }
+
+  function mostrarMantenimiento(msg) {
+    document.body.classList.remove("in-portal");
+    document.getElementById("portal-screen").style.display = "none";
+    document.getElementById("mant-overlay").style.display = "flex";
+    if (msg) document.getElementById("mant-overlay-msg").textContent = msg;
+  }
+
+  function cerrarMantOverlay() {
+    document.getElementById("mant-overlay").style.display = "none";
+  }
+
+  // =========================================================================
+  // COMUNICACIÓN CON APPS SCRIPT
+  // =========================================================================
+  async function apiCall(payload) {
+    if (!SCRIPT_URL || SCRIPT_URL.includes("PEGA_AQUI")) {
+      throw new Error("Falta configurar SCRIPT_URL con el enlace /exec de tu Apps Script.");
+    }
+    const token = sessionStorage.getItem(SESSION_KEY) || "";
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ ...payload, sessionToken: token })
+    });
+    const text = await res.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch (_) {
+      throw new Error("Respuesta inválida del servidor. Verifica que la Web App esté publicada para 'Cualquier persona'.");
+    }
+    if (data && data.authError) {
+      sessionStorage.removeItem(SESSION_KEY);
+      currentUser = null;
+      document.body.classList.remove("in-portal");
+      document.getElementById("portal-screen").style.display = "none";
+      setError(data.error || "Tu sesión expiró.");
+      throw new Error(data.error || "Sesión expirada.");
+    }
+    if (data && data.mantenimiento && !payload._allowMant) {
+      mostrarMantenimiento(data.error);
+      throw new Error(data.error || "En mantenimiento.");
+    }
+    return data;
+  }
+
+  // =========================================================================
+  // GOOGLE SIGN-IN Y SESIÓN
+  // =========================================================================
+  function initGoogleButton() {
+    const container = document.getElementById("google-btn-container");
+    if (!container) return;
+    if (!window.google || !google.accounts || !google.accounts.id) {
+      setTimeout(initGoogleButton, 200);
+      return;
+    }
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: onGoogleSignIn,
+      auto_select: false
+    });
+    container.innerHTML = "";
+    google.accounts.id.renderButton(container, {
+      theme: "outline",
+      size: "large",
+      shape: "pill",
+      text: "signin_with",
+      locale: "es",
+      width: 280
+    });
+  }
+
+  async function onGoogleSignIn(response) {
+    setError("");
+    const loading = document.getElementById("login-loading");
+    if (loading) loading.style.display = "block";
+    try {
+      const data = await apiCall({ action: "login_google", idToken: response.credential, _allowMant: true });
+      if (!data.ok) {
+        if (data.mantenimiento) {
+          mostrarMantenimiento(data.error);
+        } else {
+          setError(data.error || "Acceso denegado.");
+        }
+        return;
+      }
+      sessionStorage.setItem(SESSION_KEY, data.sessionToken);
+      lanzarBurbujas();
+      await cargarPortal();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      if (loading) loading.style.display = "none";
+    }
+  }
+
+  async function cargarPortal() {
+    const data = await apiCall({ action: "get_portal" });
+    if (!data.ok) {
+      setError(data.error || "No se pudo cargar el portal.");
+      return;
+    }
+    currentUser = data.user;
+    currentMantenimiento = Boolean(data.mantenimiento);
+
+    document.getElementById("mant-overlay").style.display = "none";
+    document.body.classList.add("in-portal");
+    document.getElementById("portal-screen").style.display = "block";
+    document.getElementById("mant-banner").style.display = currentMantenimiento ? "block" : "none";
+
+    document.getElementById("display-nick").textContent = currentUser.nick;
+    const rangoEl = document.getElementById("display-rango");
+    rangoEl.textContent = formatearRangoBonito(currentUser.rango);
+    rangoEl.className = "rank-tag " + getRankClass(currentUser.rango);
+    document.getElementById("user-avatar").src = `https://mc-heads.net/avatar/${encodeURIComponent(currentUser.nick)}/64`;
+
+    aplicarWatermark(currentUser);
+    renderizarPortal(data.secciones || []);
+  }
+
+  async function cerrarSesion() {
+    try {
+      await apiCall({ action: "logout", _allowMant: true });
+    } catch (_) {}
+    sessionStorage.removeItem(SESSION_KEY);
+    currentUser = null;
+    if (window.google && google.accounts && google.accounts.id) {
+      google.accounts.id.disableAutoSelect();
+    }
+    document.getElementById("watermark-layer").style.backgroundImage = "";
+    document.getElementById("portal-screen").style.display = "none";
+    document.body.classList.remove("in-portal");
+    setError("");
+  }
+
+  // =========================================================================
+  // RENDERIZADO DINÁMICO DE PESTAÑAS + MÓDULOS NATIVOS
+  // =========================================================================
+  function renderizarPortal(secciones) {
+    const nav = document.getElementById("dynamic-nav");
+    const content = document.getElementById("dynamic-content");
+    nav.innerHTML = `<div class="nav-glider"></div>`;
+    content.innerHTML = "";
+
+    const idsExistentes = new Set();
+
+    // 1. Secciones servidas desde Code.gs (obtenerSeccionesGuia)
+    secciones.forEach((sec) => {
+      idsExistentes.add(String(sec.id || "").toLowerCase());
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "nav-btn";
+      btn.dataset.section = sec.id;
+      btn.textContent = sec.titulo;
+      btn.onclick = () => abrirSeccion(sec.id);
+      nav.appendChild(btn);
+
+      const panel = document.createElement("div");
+      panel.className = "section-panel";
+      panel.id = "sec-" + sec.id;
+
+      if (sec.subsecciones && sec.subsecciones.length) {
+        let subNavHtml = `<div class="subnav-tabs">`;
+        let subPanelsHtml = "";
+        sec.subsecciones.forEach((sub, idx) => {
+          subNavHtml += `<button type="button" class="subnav-btn ${idx === 0 ? "active" : ""}" data-sub="${esc(sub.id)}" onclick="abrirSubSeccion('${esc(sec.id)}','${esc(sub.id)}')">${esc(sub.titulo)}</button>`;
+          subPanelsHtml += `<div class="sub-panel ${idx === 0 ? "active" : ""}" id="sub-${esc(sec.id)}-${esc(sub.id)}">${sub.html || ""}</div>`;
+        });
+        subNavHtml += `</div>`;
+        panel.innerHTML = `<h2>${esc(sec.titulo)}</h2>${subNavHtml}${subPanelsHtml}`;
+      } else {
+        panel.innerHTML = `<h2>${esc(sec.titulo)}</h2>${sec.html || ""}`;
+      }
+      content.appendChild(panel);
+    });
+
+    // 2. Módulos integrados conectados al backend (si no vienen ya definidos)
+    if (!idsExistentes.has("sotw_nativo")) {
+      agregarTabNativo(nav, content, "sotw_nativo", "🏆 SOTW & Staff", `
+        <h2>Staff of the Week &amp; Equipo</h2>
+        <div id="sotw-podium-box"></div>
+        <div id="sotw-table-box"></div>
+        <h2 style="margin-top:26px;">Lista del Staff</h2>
+        <div id="staff-list-box"></div>
+      `);
+    }
+
+    if (!idsExistentes.has("evaluaciones_nativo")) {
+      agregarTabNativo(nav, content, "evaluaciones_nativo", "📝 Evaluaciones", `
+        <h2>Evaluaciones del Staff</h2>
+        <div class="subnav-tabs">
+          <button type="button" class="subnav-btn active" data-sub="practica" onclick="abrirQuizTab('PRACTICA', this)">Práctica Libre</button>
+          <button type="button" class="subnav-btn" data-sub="promote" onclick="abrirQuizTab('EXAMEN_PROMOTE', this)">Examen de Promote</button>
+        </div>
+        <div id="quiz-controls"></div>
+        <div id="quiz-area"></div>
+      `);
+    }
+
+    if (currentUser.esCupula || currentUser.puedeGestionarExamenes) {
+      const subBtns = [];
+      subBtns.push(`<button type="button" class="subnav-btn active" data-sub="examenes" onclick="cargarManagementTab('examenes', this)">Exámenes</button>`);
+      if (currentUser.esCupula) {
+        subBtns.push(`<button type="button" class="subnav-btn" data-sub="staff" onclick="cargarManagementTab('staff', this)">Staff &amp; Gmails</button>`);
+        subBtns.push(`<button type="button" class="subnav-btn" data-sub="sotw_edit" onclick="cargarManagementTab('sotw_edit', this)">Métricas SOTW</button>`);
+        subBtns.push(`<button type="button" class="subnav-btn" data-sub="logs" onclick="cargarManagementTab('logs', this)">Logs</button>`);
+        subBtns.push(`<button type="button" class="subnav-btn" data-sub="sistema" onclick="cargarManagementTab('sistema', this)">Mantenimiento</button>`);
+      }
+      agregarTabNativo(nav, content, "management_nativo", "🛡️ Management", `
+        <h2>Panel Management</h2>
+        <div class="subnav-tabs">${subBtns.join("")}</div>
+        <div id="mgmt-area"></div>
+      `);
+    }
+
+    const firstBtn = nav.querySelector(".nav-btn");
+    if (firstBtn) abrirSeccion(firstBtn.dataset.section, true);
+    enhanceStaffList();
+  }
+
+  function agregarTabNativo(nav, content, id, titulo, innerHtml) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "nav-btn";
+    btn.dataset.section = id;
+    btn.textContent = titulo;
+    btn.onclick = () => abrirSeccion(id);
+    nav.appendChild(btn);
+
+    const panel = document.createElement("div");
+    panel.className = "section-panel";
+    panel.id = "sec-" + id;
+    panel.innerHTML = innerHtml;
+    content.appendChild(panel);
+  }
+
+  function abrirSeccion(id, silentLog) {
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.section === id));
+    document.querySelectorAll(".section-panel").forEach(p => p.classList.toggle("active", p.id === "sec-" + id));
+    moverGlider(false);
+
+    if (!silentLog) {
+      apiCall({ action: "log_section", seccion: id }).catch(() => {});
+    }
+
+    if (id === "sotw_nativo") cargarSotwYStaff();
+    if (id === "evaluaciones_nativo") abrirQuizTab("PRACTICA", document.querySelector("#sec-evaluaciones_nativo .subnav-btn"));
+    if (id === "management_nativo") cargarManagementTab("examenes", document.querySelector("#sec-management_nativo .subnav-btn"));
+    enhanceStaffList();
+  }
+
+  function abrirSubSeccion(secId, subId) {
+    const panel = document.getElementById("sec-" + secId);
+    if (!panel) return;
+    panel.querySelectorAll(".subnav-btn").forEach(b => b.classList.toggle("active", b.dataset.sub === subId));
+    panel.querySelectorAll(".sub-panel").forEach(p => p.classList.toggle("active", p.id === `sub-${secId}-${subId}`));
+    apiCall({ action: "log_section", seccion: `${secId}:${subId}` }).catch(() => {});
+  }
+
+  function moverGlider(instant) {
+    const nav = document.getElementById("dynamic-nav");
+    const glider = nav ? nav.querySelector(".nav-glider") : null;
+    const activeBtn = nav ? nav.querySelector(".nav-btn.active") : null;
+    if (!glider || !activeBtn) return;
+    if (instant) glider.style.transition = "none";
+    glider.style.width = activeBtn.offsetWidth + "px";
+    glider.style.height = activeBtn.offsetHeight + "px";
+    glider.style.transform = `translate(${activeBtn.offsetLeft}px, ${activeBtn.offsetTop}px)`;
+    glider.style.opacity = "1";
+    if (instant) { glider.offsetHeight; glider.style.transition = ""; }
+  }
+  window.addEventListener("resize", () => moverGlider(true));
+
+  // =========================================================================
+  // SOTW & STAFF ROSTER
+  // =========================================================================
+  async function cargarSotwYStaff() {
+    const pBox = document.getElementById("sotw-podium-box");
+    const tBox = document.getElementById("sotw-table-box");
+    const sBox = document.getElementById("staff-list-box");
+    if (!sBox) return;
+    sBox.innerHTML = `<div class="empty-state">⏳ Cargando equipo y métricas...</div>`;
+    try {
+      const data = await apiCall({ action: "get_sotw_completo" });
+      if (!data.ok) throw new Error(data.error || "Error al cargar SOTW.");
+      cachedSotw = data.sotw || [];
+      cachedStaff = data.staffList || [];
+
+      const ranking = [...cachedSotw].sort((a, b) => (b.sotw || 0) - (a.sotw || 0));
+      const top3 = ranking.slice(0, 3);
+      if (top3.length) {
+        const order = [top3[1], top3[0], top3[2]].filter(Boolean);
+        pBox.innerHTML = `<div class="sotw-podium">${order.map(item => {
+          const pos = ranking.indexOf(item) + 1;
+          const medal = pos === 1 ? "🥇 #1" : pos === 2 ? "🥈 #2" : "🥉 #3";
+          return `<div class="podium-card podium-${pos}">
+            <span class="podium-medal">${medal}</span>
+            <img class="podium-skin" src="https://mc-heads.net/avatar/${encodeURIComponent(item.nick)}/64" alt="${esc(item.nick)}">
+            <strong>${esc(item.nick)}</strong><br>
+            <span class="rank-tag ${getRankClass(item.rangoKey)}" style="margin-top:5px;">${esc(item.rangoTexto)}</span>
+            <div style="margin-top:6px; font-weight:800; color:#0369A1;">${esc(item.sotw)} pts</div>
+          </div>`;
+        }).join("")}</div>`;
+      } else {
+        pBox.innerHTML = `<div class="empty-state">Sin métricas de SOTW registradas aún.</div>`;
+      }
+
+      if (ranking.length) {
+        tBox.innerHTML = `<div class="table-wrap"><table class="rename-table">
+          <thead><tr><th>#</th><th>Nick</th><th>Rango</th><th>Tickets</th><th>Puntos SOTW</th></tr></thead>
+          <tbody>${ranking.map((r, i) => `<tr>
+            <td><strong>${i + 1}</strong></td>
+            <td><strong>${esc(r.nick)}</strong></td>
+            <td><span class="rank-tag ${getRankClass(r.rangoKey)}">${esc(r.rangoTexto)}</span></td>
+            <td>${esc(r.tickets)}</td>
+            <td><strong>${esc(r.sotw)}</strong></td>
+          </tr>`).join("")}</tbody>
+        </table></div>`;
+      } else {
+        tBox.innerHTML = "";
+      }
+
+      sBox.innerHTML = `<div class="staff-roster-grid">${cachedStaff.map(u => `
+        <div class="staff-roster-card" data-nick="${esc(u.nick)}">
+          <img class="staff-roster-skin" src="https://mc-heads.net/body/${encodeURIComponent(u.nick)}/128" alt="${esc(u.nick)}" onerror="this.onerror=null;this.src='https://minotar.net/helm/${encodeURIComponent(u.nick)}/64.png';">
+          <span class="staff-roster-nick">${esc(u.nick)}</span>
+          <span class="rank-tag ${getRankClass(u.rangoKey)}">${esc(u.rangoTexto)}</span>
+        </div>`).join("")}</div>`;
+
+      enhanceStaffList();
+    } catch (err) {
+      sBox.innerHTML = `<div class="empty-state" style="color:var(--danger);">${esc(err.message)}</div>`;
+    }
+  }
+
+  function enhanceStaffList() {
+    const content = document.getElementById("dynamic-content");
+    if (!content) return;
+    const grids = content.querySelectorAll(".staff-roster-grid");
+    if (!grids.length) return;
+
+    if (!document.getElementById("founders-section")) {
+      const firstGrid = grids[0];
+      const foundersBlock = document.createElement("div");
+      foundersBlock.id = "founders-section";
+      foundersBlock.innerHTML = `
+        <h3 style="font-size:1rem; font-weight:800; color:#92400E; margin:14px 0 8px;">👑 Founders (2)</h3>
+        <div class="staff-roster-grid">
+          <div class="staff-roster-card card-founder" data-nick="bajo">
+            <img class="staff-roster-skin" src="https://mc-heads.net/body/bajo/128" alt="bajo" onerror="this.onerror=null;this.src='https://minotar.net/helm/bajo/64.png';">
+            <span class="staff-roster-nick">bajo</span>
+            <span class="rank-tag rank-founder">FOUNDER</span>
+          </div>
+          <div class="staff-roster-card card-founder" data-nick="fresco">
+            <img class="staff-roster-skin" src="https://mc-heads.net/body/fresco/128" alt="fresco" onerror="this.onerror=null;this.src='https://minotar.net/helm/fresco/64.png';">
+            <span class="staff-roster-nick">fresco</span>
+            <span class="rank-tag rank-founder">FOUNDER</span>
+          </div>
+        </div>`;
+      firstGrid.parentElement.insertBefore(foundersBlock, firstGrid);
+    }
+
+    content.querySelectorAll(".staff-roster-card").forEach(card => {
+      if (card.dataset.enhanced) return;
+      card.dataset.enhanced = "1";
+      card.title = "Haz clic para copiar el nick";
+      const rankText = (card.querySelector(".rank-tag") || {}).textContent || "";
+      const cfg = getRankStyleConfig(rankText);
+      if (cfg.cls) card.classList.add(cfg.cls);
+      if (!card.querySelector(".staff-rank-icon")) card.insertAdjacentHTML("afterbegin", `<span class="staff-rank-icon">${cfg.icon}</span>`);
+      if (!card.querySelector(".staff-role-sub")) card.insertAdjacentHTML("beforeend", `<span class="staff-role-sub">${cfg.sub}</span>`);
+    });
+  }
+
+  // =========================================================================
+  // EVALUACIONES (PRÁCTICA Y EXAMEN_PROMOTE)
+  // =========================================================================
+  async function abrirQuizTab(tipo, btnEl, nivelOverride) {
+    const panel = document.getElementById("sec-evaluaciones_nativo");
+    if (panel && btnEl) {
+      panel.querySelectorAll(".subnav-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+    }
+    const ctrl = document.getElementById("quiz-controls");
+    const area = document.getElementById("quiz-area");
+    area.innerHTML = `<div class="empty-state">⏳ Cargando preguntas desde el servidor...</div>`;
+    ctrl.innerHTML = "";
+    try {
+      const payload = { action: "get_quiz", tipo };
+      if (nivelOverride) payload.nivel = nivelOverride;
+      const data = await apiCall(payload);
+      if (!data.ok) throw new Error(data.error || "Error al cargar quiz.");
+
+      if (!data.habilitado) {
+        area.innerHTML = `<div class="empty-state">🔒 Tu Examen de Promote no está habilitado por Management en este momento.</div>`;
+        return;
+      }
+
+      if (tipo === "PRACTICA" && data.puedeElegirNivel) {
+        ctrl.innerHTML = `<div class="form-row">
+          <label style="font-size:0.84rem; font-weight:700;">Nivel a simular:</label>
+          <select class="sotw-select" onchange="abrirQuizTab('PRACTICA', null, this.value)">
+            ${["THELPER","SOPORTE","MOD","MOD+","SRMOD"].map(n => `<option value="${n}" ${data.nivelEvaluado === n ? "selected" : ""}>${formatearRangoBonito(n)}</option>`).join("")}
+          </select>
+        </div>`;
+      }
+
+      activeQuiz = { tipo, nivel: data.nivelEvaluado, preguntas: data.preguntas || [], tituloAscenso: data.tituloAscenso };
+      if (!activeQuiz.preguntas.length) {
+        area.innerHTML = `<div class="empty-state">No hay preguntas configuradas para este nivel.</div>`;
+        return;
+      }
+
+      area.innerHTML = `
+        <div class="info-card highlight-cyan" style="margin-bottom:14px;">
+          <strong>${tipo === "EXAMEN_PROMOTE" ? "🎓 Examen Oficial: " : "📘 Simulador: "}${esc(data.tituloAscenso)}</strong>
+          <div style="font-size:0.83rem; color:var(--text-muted); margin-top:4px;">
+            ${activeQuiz.preguntas.length} preguntas &bull; Se califica en el servidor${tipo === "EXAMEN_PROMOTE" ? " (un solo envío)" : ""}.
+          </div>
+        </div>
+        <div id="quiz-result-box"></div>
+        <form id="quiz-form" onsubmit="enviarQuizUI(event)">
+          ${activeQuiz.preguntas.map((p, idx) => `
+            <div class="quiz-card" id="qcard-${esc(p.id)}">
+              <div style="font-weight:700; margin-bottom:8px;">${idx + 1}. ${esc(p.q)}</div>
+              ${safeUrl(p.image) ? `<img src="${esc(safeUrl(p.image))}" style="max-width:100%; border-radius:8px; margin-bottom:8px;">` : ""}
+              ${(Array.isArray(p.images) ? p.images : []).map(im => safeUrl(im) ? `<img src="${esc(safeUrl(im))}" style="max-width:100%; border-radius:8px; margin:4px 0;">` : "").join("")}
+              ${safeUrl(p.video) ? `<div style="margin-bottom:8px;"><a href="${esc(safeUrl(p.video))}" target="_blank" rel="noopener">▶️ Ver evidencia en video</a></div>` : ""}
+              ${p.type === "open"
+                ? `<textarea class="quiz-textarea" name="open_${esc(p.id)}" placeholder="Escribe tu respuesta detallada..."></textarea>`
+                : (p.opts || []).map((opt, oi) => `
+                    <label class="quiz-opt">
+                      <input type="radio" name="mc_${esc(p.id)}" value="${oi}">
+                      <span>${esc(opt)}</span>
+                    </label>`).join("")}
+              <div class="quiz-exp" id="qexp-${esc(p.id)}" style="display:none;"></div>
+            </div>`).join("")}
+          <button type="submit" id="btn-submit-quiz" class="btn-primary">${tipo === "EXAMEN_PROMOTE" ? "Enviar Examen Oficial" : "Calificar Práctica"}</button>
+        </form>`;
+    } catch (err) {
+      area.innerHTML = `<div class="empty-state" style="color:var(--danger);">${esc(err.message)}</div>`;
+    }
+  }
+
+  async function enviarQuizUI(e) {
+    e.preventDefault();
+    if (!activeQuiz) return;
+    const btn = document.getElementById("btn-submit-quiz");
+    const respuestas = {};
+    const respuestasAbiertas = {};
+    let faltan = 0;
+
+    activeQuiz.preguntas.forEach(p => {
+      if (p.type === "open") {
+        const el = document.querySelector(`[name="open_${CSS.escape(p.id)}"]`);
+        const val = el ? el.value.trim() : "";
+        if (!val) faltan++;
+        respuestasAbiertas[p.id] = val;
+      } else {
+        const checked = document.querySelector(`[name="mc_${CSS.escape(p.id)}"]:checked`);
+        if (!checked) faltan++;
+        else respuestas[p.id] = parseInt(checked.value, 10);
+      }
+    });
+
+    if (activeQuiz.tipo === "EXAMEN_PROMOTE") {
+      if (faltan > 0) { showToast(`Te faltan ${faltan} pregunta(s) por responder.`); return; }
+      if (!confirm("¿Seguro que deseas enviar tu Examen Oficial? Solo tienes un intento.")) return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Calificando...";
+    try {
+      const data = await apiCall({
+        action: "submit_quiz",
+        tipo: activeQuiz.tipo,
+        nivel: activeQuiz.nivel,
+        respuestas,
+        respuestasAbiertas
+      });
+      if (!data.ok) throw new Error(data.error || "No se pudo enviar.");
+
+      const resBox = document.getElementById("quiz-result-box");
+      resBox.innerHTML = `<div class="info-card ${data.aprobado ? "highlight-cyan" : "highlight-danger"}" style="margin-bottom:16px;">
+        <strong>${data.aprobado ? "✅ Base aprobada" : "⚠️ Base no aprobada"}: ${esc(data.aciertos)}/${esc(data.totalObjetivas)} (${esc(data.nota)}/10)</strong>
+        ${data.abiertasCount ? `<div style="font-size:0.84rem; margin-top:4px;">+ ${esc(data.abiertasCount)} pregunta(s) abierta(s) registradas para revisión de Management.</div>` : ""}
+      </div>`;
+
+      if (data.feedback) {
+        Object.keys(data.feedback).forEach(pid => {
+          const fb = data.feedback[pid];
+          const card = document.getElementById("qcard-" + pid);
+          const exp = document.getElementById("qexp-" + pid);
+          if (card && fb.tipo === "mc") card.classList.add(fb.correcta ? "q-ok" : "q-bad");
+          if (exp && (fb.exp || fb.tipo === "mc")) {
+            exp.style.display = "block";
+            exp.innerHTML = (fb.tipo === "mc" ? `<strong>${fb.correcta ? "Correcto" : "Incorrecto"}</strong>${fb.exp ? " — " : ""}` : "<strong>Nota:</strong> ") + esc(fb.exp || "");
+          }
+        });
+      } else {
+        document.getElementById("quiz-form").style.display = "none";
+      }
+      resBox.scrollIntoView({ behavior: "smooth" });
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = activeQuiz.tipo === "EXAMEN_PROMOTE" ? "Enviar Examen Oficial" : "Calificar Práctica";
+    }
+  }
+
+  // =========================================================================
+  // PANEL MANAGEMENT
+  // =========================================================================
+  async function cargarManagementTab(tab, btnEl) {
+    const panel = document.getElementById("sec-management_nativo");
+    if (panel && btnEl) {
+      panel.querySelectorAll(".subnav-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+    }
+    const area = document.getElementById("mgmt-area");
+    area.innerHTML = `<div class="empty-state">⏳ Cargando...</div>`;
+
+    try {
+      if (tab === "examenes") {
+        const [exData, stData] = await Promise.all([
+          apiCall({ action: "get_examenes" }),
+          apiCall({ action: "get_sotw_completo" })
+        ]);
+        cachedStaff = stData.staffList || [];
+        const exs = exData.examenes || [];
+
+        area.innerHTML = `
+          <h3 style="margin-bottom:8px;">Habilitar / Bloquear Examen de Promote</h3>
+          <div class="table-wrap"><table class="rename-table">
+            <thead><tr><th>Nick</th><th>Rango</th><th>Examen</th><th>Acción</th></tr></thead>
+            <tbody>${cachedStaff.map(u => `<tr>
+              <td><strong>${esc(u.nick)}</strong></td>
+              <td><span class="rank-tag ${getRankClass(u.rangoKey)}">${esc(u.rangoTexto)}</span></td>
+              <td>${u.examenHabilitado ? "✅ SI" : "🔒 NO"}</td>
+              <td><button type="button" class="btn-mini ${u.examenHabilitado ? "btn-mini-del" : "btn-mini-ok"}" onclick="toggleExamenUI('${esc(u.nick)}','${u.examenHabilitado ? "NO" : "SI"}')">${u.examenHabilitado ? "Bloquear" : "Habilitar"}</button></td>
+            </tr>`).join("")}</tbody>
+          </table></div>
+          <h3 style="margin:22px 0 8px;">Envíos Registrados (${exs.length})</h3>
+          <div class="table-wrap"><table class="rename-table">
+            <thead><tr><th>Fecha</th><th>Nick</th><th>Tipo</th><th>Puntaje</th><th>Estado</th><th>Acción</th></tr></thead>
+            <tbody>${exs.length ? exs.map(ex => {
+              let abiertasHtml = "";
+              if (ex.respuestasAbiertas) {
+                try {
+                  const arr = JSON.parse(ex.respuestasAbiertas);
+                  if (Array.isArray(arr) && arr.length) {
+                    abiertasHtml = `<details style="margin-top:6px;"><summary style="cursor:pointer;font-size:0.78rem;color:var(--accent-deep);">Ver ${arr.length} abierta(s)</summary>` +
+                      arr.map(a => `<div style="margin-top:4px;font-size:0.8rem;"><strong>${esc(a.pregunta)}</strong><br>${esc(a.respuesta)}</div>`).join("") + `</details>`;
+                  }
+                } catch (_) {}
+              }
+              return `<tr>
+                <td style="white-space:nowrap;">${esc(ex.fecha)}</td>
+                <td><strong>${esc(ex.nick)}</strong><br><span style="font-size:0.75rem;">${esc(ex.rango)}</span></td>
+                <td>${esc(ex.tipo)}</td>
+                <td>${esc(ex.puntaje)}${abiertasHtml}</td>
+                <td>${ex.revisado ? "✅ REVISADO" : "⏳ PENDIENTE"}</td>
+                <td>${ex.revisado ? "-" : `<button type="button" class="btn-mini btn-mini-ok" onclick="marcarRevisadoUI('${esc(ex.id)}','${esc(ex.nick)}')">Marcar revisado</button>`}</td>
+              </tr>`;
+            }).join("") : `<tr><td colspan="6" style="text-align:center;">Sin envíos aún.</td></tr>`}</tbody>
+          </table></div>`;
+      }
+
+      if (tab === "staff") {
+        const data = await apiCall({ action: "get_sotw_completo" });
+        cachedStaff = data.staffList || [];
+        area.innerHTML = `
+          <div class="info-card highlight-cyan" style="margin-bottom:16px;">
+            <strong style="display:block; margin-bottom:8px;">Registrar o Actualizar Staff (Lista Blanca Google)</strong>
+            <div class="form-row">
+              <input id="st-nick" class="input-inline" placeholder="Nick Minecraft" style="min-width:150px;">
+              <select id="st-rango" class="sotw-select">${RANGOS_LIST.map(r => `<option value="${r}">${formatearRangoBonito(r)}</option>`).join("")}</select>
+              <input id="st-gmail" class="input-inline" type="email" placeholder="correo@gmail.com" style="min-width:220px;">
+              <button type="button" class="btn-primary" onclick="guardarStaffUI()">Guardar</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table class="rename-table">
+            <thead><tr><th>Nick</th><th>Rango</th><th>Gmail autorizado</th><th>Último ingreso</th><th>Acciones</th></tr></thead>
+            <tbody>${cachedStaff.map(u => `<tr>
+              <td><strong>${esc(u.nick)}</strong></td>
+              <td><span class="rank-tag ${getRankClass(u.rangoKey)}">${esc(u.rangoTexto)}</span></td>
+              <td style="font-family:'JetBrains Mono',monospace; font-size:0.8rem;">${esc(u.gmail || "— sin asignar —")}</td>
+              <td style="white-space:nowrap; font-size:0.8rem;">${esc(u.ultimoIngreso || "Nunca")}</td>
+              <td style="white-space:nowrap;">
+                <button type="button" class="btn-mini btn-mini-ok" onclick="editarGmailPrompt('${esc(u.nick)}','${esc(u.gmail || "")}')">Gmail</button>
+                <button type="button" class="btn-mini btn-mini-del" onclick="eliminarStaffUI('${esc(u.nick)}')">Baja</button>
+              </td>
+            </tr>`).join("")}</tbody>
+          </table></div>`;
+      }
+
+      if (tab === "sotw_edit") {
+        const data = await apiCall({ action: "get_sotw_completo" });
+        cachedSotw = data.sotw || [];
+        area.innerHTML = `
+          <div class="form-row" style="justify-content:space-between;">
+            <span style="font-size:0.88rem; color:var(--text-muted);">Edita las métricas y guarda para recalcular las fórmulas en Sheets.</span>
+            <button type="button" class="btn-primary" onclick="guardarMetricasSotwUI()">Guardar Métricas SOTW</button>
+          </div>
+          <div class="table-wrap"><table class="rename-table">
+            <thead><tr><th>Nick</th><th>Rango</th><th>Tickets</th><th>Mutes</th><th>Bans</th><th>RB</th><th>Aisl.</th><th>Rev.</th><th>Rep.S</th><th>Strikes</th><th>Warns</th><th>SOTW</th></tr></thead>
+            <tbody>${cachedSotw.map(r => `<tr class="sotw-row-edit" data-nick="${esc(r.nick)}">
+              <td><strong>${esc(r.nick)}</strong></td>
+              <td><select class="sotw-select fld-rango">${RANGOS_LIST.map(rk => `<option value="${rk}" ${r.rangoKey === rk ? "selected" : ""}>${formatearRangoBonito(rk)}</option>`).join("")}</select></td>
+              <td><input class="sotw-input fld-tickets" type="number" min="0" value="${esc(r.tickets || 0)}"></td>
+              <td><input class="sotw-input fld-mutes" type="number" min="0" value="${esc(r.mutes || 0)}"></td>
+              <td><input class="sotw-input fld-baneos" type="number" min="0" value="${esc(r.baneos || 0)}"></td>
+              <td><input class="sotw-input fld-rollbacks" type="number" min="0" value="${esc(r.rollbacks || 0)}"></td>
+              <td><input class="sotw-input fld-aislamientos" type="number" min="0" value="${esc(r.aislamientos || 0)}"></td>
+              <td><input class="sotw-input fld-revocar" type="number" min="0" value="${esc(r.revocar || 0)}"></td>
+              <td><input class="sotw-input fld-staffReport" type="number" min="0" value="${esc(r.staffReport || 0)}"></td>
+              <td><input class="sotw-input fld-strikes" type="number" min="0" value="${esc(r.strikes || 0)}"></td>
+              <td><input class="sotw-input fld-warns" type="number" min="0" value="${esc(r.warns || 0)}"></td>
+              <td><strong>${esc(r.sotw || 0)}</strong></td>
+            </tr>`).join("")}</tbody>
+          </table></div>`;
+      }
+
+      if (tab === "logs") {
+        await cargarLogsUI();
+      }
+
+      if (tab === "sistema") {
+        area.innerHTML = `
+          <div class="info-card ${currentMantenimiento ? "highlight-warn" : "highlight-cyan"}">
+            <h3 style="margin-bottom:8px;">Estado actual: ${currentMantenimiento ? "🛠️ EN MANTENIMIENTO" : "🟢 PORTAL ABIERTO"}</h3>
+            <p style="margin-bottom:14px;">Cuando activas mantenimiento, únicamente Management (nivel ≥ 9) puede ingresar y consultar la guía.</p>
+            <button type="button" class="btn-primary ${currentMantenimiento ? "" : "btn-danger"}" onclick="toggleMantenimientoUI(${!currentMantenimiento})">
+              ${currentMantenimiento ? "Desactivar Mantenimiento (Abrir Guía)" : "Activar Modo Mantenimiento"}
+            </button>
+          </div>`;
+      }
+    } catch (err) {
+      area.innerHTML = `<div class="empty-state" style="color:var(--danger);">${esc(err.message)}</div>`;
+    }
+  }
+
+  async function toggleExamenUI(nick, estado) {
+    try {
+      const data = await apiCall({ action: "toggle_examen", nick, estado });
+      if (!data.ok) throw new Error(data.error);
+      showToast(data.message);
+      cargarManagementTab("examenes");
+    } catch (err) { showToast(err.message); }
+  }
+
+  async function marcarRevisadoUI(id, nick) {
+    try {
+      const data = await apiCall({ action: "marcar_examen_revisado", id, nick });
+      if (!data.ok) throw new Error(data.error);
+      showToast(data.message);
+      cargarManagementTab("examenes");
+    } catch (err) { showToast(err.message); }
+  }
+
+  async function guardarStaffUI() {
+    const nick = document.getElementById("st-nick").value.trim();
+    const rango = document.getElementById("st-rango").value;
+    const gmail = document.getElementById("st-gmail").value.trim();
+    if (!nick) { showToast("Escribe un nick."); return; }
+    try {
+      const data = await apiCall({ action: "update_staff", sub: "upsert", nick, rango, gmail });
+      if (!data.ok) throw new Error(data.error);
+      showToast(data.message);
+      cargarManagementTab("staff");
+    } catch (err) { showToast(err.message); }
+  }
+
+  async function editarGmailPrompt(nick, gmailActual) {
+    const nuevo = prompt(`Gmail autorizado para ${nick} (déjalo vacío para limpiar):`, gmailActual);
+    if (nuevo === null) return;
+    try {
+      const data = await apiCall({ action: "update_staff", sub: "set_gmail", nick, gmail: nuevo.trim() });
+      if (!data.ok) throw new Error(data.error);
+      showToast(data.message);
+      cargarManagementTab("staff");
+    } catch (err) { showToast(err.message); }
+  }
+
+  async function eliminarStaffUI(nick) {
+    if (!confirm(`¿Seguro que deseas dar de baja a ${nick}?`)) return;
+    try {
+      const data = await apiCall({ action: "update_staff", sub: "delete", nick });
+      if (!data.ok) throw new Error(data.error);
+      showToast(data.message);
+      cargarManagementTab("staff");
+    } catch (err) { showToast(err.message); }
+  }
+
+  async function guardarMetricasSotwUI() {
+    const datos = Array.from(document.querySelectorAll(".sotw-row-edit")).map(tr => ({
+      nick: tr.dataset.nick,
+      rangoKey: tr.querySelector(".fld-rango").value,
+      tickets: Number(tr.querySelector(".fld-tickets").value) || 0,
+      mutes: Number(tr.querySelector(".fld-mutes").value) || 0,
+      baneos: Number(tr.querySelector(".fld-baneos").value) || 0,
+      rollbacks: Number(tr.querySelector(".fld-rollbacks").value) || 0,
+      aislamientos: Number(tr.querySelector(".fld-aislamientos").value) || 0,
+      revocar: Number(tr.querySelector(".fld-revocar").value) || 0,
+      staffReport: Number(tr.querySelector(".fld-staffReport").value) || 0,
+      strikes: Number(tr.querySelector(".fld-strikes").value) || 0,
+      warns: Number(tr.querySelector(".fld-warns").value) || 0
+    }));
+    try {
+      const data = await apiCall({ action: "save_sotw_metricas", datos });
+      if (!data.ok) throw new Error(data.error);
+      showToast(data.message);
+      cargarManagementTab("sotw_edit");
+    } catch (err) { showToast(err.message); }
+  }
+
+  async function cargarLogsUI() {
+    const area = document.getElementById("mgmt-area");
+    const data = await apiCall({ action: "get_logs", limite: 200 });
+    cachedLogs = data.logs || [];
+    area.innerHTML = `
+      <div class="form-row" style="justify-content:space-between;">
+        <input id="log-filter" class="input-inline" placeholder="Filtrar por nick, correo o acción..." oninput="filtrarLogsUI(this.value)" style="min-width:260px;">
+        <button type="button" class="btn-mini btn-mini-ok" onclick="cargarLogsUI()">↻ Actualizar</button>
+      </div>
+      <div id="logs-table-wrap"></div>`;
+    filtrarLogsUI("");
+  }
+
+  function filtrarLogsUI(filtro) {
+    const f = String(filtro || "").trim().toLowerCase();
+    const list = f ? cachedLogs.filter(l => `${l.nick} ${l.rango} ${l.email} ${l.accion}`.toLowerCase().includes(f)) : cachedLogs;
+    const wrap = document.getElementById("logs-table-wrap");
+    if (!wrap) return;
+    wrap.innerHTML = `<div class="table-wrap"><table class="rename-table">
+      <thead><tr><th>Fecha / Hora</th><th>Nick</th><th>Rango</th><th>Gmail</th><th>Acción</th></tr></thead>
+      <tbody>${list.length ? list.map(l => {
+        const a = String(l.accion || "");
+        let cls = "lb-open";
+        if (a.includes("DENEGADO") || a.includes("DESACTIVADO") || a.includes("BLOQUEADO")) cls = "lb-deny";
+        else if (a === "LOGIN" || a === "LOGOUT") cls = "lb-login";
+        else if (a.includes("EXAMEN") || a.includes("PRACTICA")) cls = "lb-exam";
+        else if (a.includes("STAFF") || a.includes("GMAIL") || a.includes("SOTW") || a.includes("MANTENIMIENTO")) cls = "lb-admin";
+        return `<tr>
+          <td style="white-space:nowrap; font-size:0.8rem;">${esc(l.fecha)}</td>
+          <td><strong>${esc(l.nick)}</strong></td>
+          <td>${esc(l.rango)}</td>
+          <td style="font-family:'JetBrains Mono',monospace; font-size:0.78rem;">${esc(l.email)}</td>
+          <td><span class="log-badge ${cls}">${esc(a)}</span></td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="5" style="text-align:center;">Sin registros coincidentes.</td></tr>`}</tbody>
+    </table></div>`;
+  }
+
+  async function toggleMantenimientoUI(activar) {
+    try {
+      const data = await apiCall({ action: "toggle_mantenimiento", activar });
+      if (!data.ok) throw new Error(data.error);
+      currentMantenimiento = Boolean(data.mantenimiento);
+      document.getElementById("mant-banner").style.display = currentMantenimiento ? "block" : "none";
+      showToast(data.message);
+      cargarManagementTab("sistema");
+    } catch (err) { showToast(err.message); }
+  }
+
+  // Efectos visuales globales
+  let lastSparkleTime = 0;
+  document.addEventListener("mousemove", e => {
+    const top1 = e.target.closest(".podium-card.podium-1");
+    if (!top1) return;
+    const now = Date.now();
+    if (now - lastSparkleTime < 130) return;
+    lastSparkleTime = now;
+    const rect = top1.getBoundingClientRect();
+    const s = document.createElement("span");
+    s.className = "gold-sparkle";
+    s.textContent = Math.random() > 0.35 ? "✨" : "👑";
+    s.style.left = (e.clientX - rect.left + (Math.random() * 24 - 12)) + "px";
+    s.style.top = (e.clientY - rect.top + (Math.random() * 14 - 7)) + "px";
+    top1.appendChild(s);
+    setTimeout(() => s.remove(), 950);
+  });
+
+  document.addEventListener("click", e => {
+    const card = e.target.closest(".staff-roster-card");
+    if (card) {
+      const nick = ((card.querySelector(".staff-roster-nick") || {}).textContent || "").trim();
+      if (nick && navigator.clipboard) {
+        navigator.clipboard.writeText(nick);
+        showToast("📋 Nick copiado: " + nick);
+      }
+    }
+  });
+
+  // Arranque
+  window.addEventListener("DOMContentLoaded", async () => {
+    initGoogleButton();
+    if (sessionStorage.getItem(SESSION_KEY)) {
+      try {
+        await cargarPortal();
+      } catch (_) {}
+    }
+  });
+</script>
 </body>
 </html>
