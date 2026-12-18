@@ -12,7 +12,7 @@
 <style>
   :root {
     --bg-abyss: #F0F6FC;
-    --bg-card: rgba(255, 255, 255, 0.90);
+    --bg-card: rgba(255, 255, 255, 0.92);
     --bg-input: #F7FAFE;
     --accent-main: #4A90E2;
     --accent-deep: #2B6CB0;
@@ -36,15 +36,19 @@
     background: transparent;
     color: var(--text-main);
     margin: 0;
-    padding: 20px;
+    padding: 18px 20px;
     min-height: 100vh;
     overflow-x: hidden;
     transition: background 0.6s ease;
   }
+  @media (max-width: 640px) {
+    html, body { padding: 12px; }
+  }
 
-  h1, h2, h3, .card-title, .score-circle { font-family: 'Outfit', sans-serif; }
+  h1, h2, h3, h4, .card-title, .score-circle { font-family: 'Outfit', sans-serif; }
   code, .cmd-code, .ex-box code { font-family: 'JetBrains Mono', monospace; }
 
+  /* ===== FONDO OCÉANO (LOGIN) ===== */
   .ocean-bg {
     position: fixed;
     inset: 0;
@@ -54,7 +58,6 @@
     background: linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 38%, #7DD3FC 78%, #38BDF8 100%);
     transition: opacity 0.5s ease;
   }
-
   .ocean-rays {
     position: absolute; top: -20%; left: -10%; width: 120%; height: 85%;
     background: repeating-linear-gradient(105deg, rgba(255,255,255,0.34) 0px, rgba(255,255,255,0.34) 35px, transparent 35px, transparent 95px);
@@ -89,9 +92,6 @@
   body.in-portal .ocean-bg, body.in-portal .login-wrapper { display: none !important; }
 
   #bubble-layer { position: fixed; inset: 0; z-index: 9999; pointer-events: none; overflow: hidden; }
-  #watermark-layer { position: fixed; inset: 0; z-index: 9990; pointer-events: none; display: none; background-repeat: repeat; }
-  body.in-portal #watermark-layer { display: block; }
-
   .sea-bubble {
     position: absolute; bottom: -90px; border-radius: 50%;
     background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), rgba(186,230,253,0.55) 55%, rgba(56,189,248,0.25));
@@ -106,6 +106,7 @@
     100% { transform: translateY(-120vh) translateX(calc(var(--drift, 20px) * -0.7)) scale(1.18); opacity: 0; }
   }
 
+  /* ===== LOGIN ===== */
   .login-wrapper {
     min-height: calc(100vh - 40px);
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; position: relative; z-index: 1;
@@ -138,6 +139,7 @@
   #error-msg { color: var(--danger); font-size: 0.85rem; font-weight: 600; margin-top: 14px; min-height: 20px; line-height: 1.4; }
   #login-loading { display: none; font-size: 0.85rem; color: var(--accent-deep); font-weight: 600; margin-top: 12px; }
 
+  /* ===== MANTENIMIENTO ===== */
   #mant-overlay {
     display: none; position: fixed; inset: 0; z-index: 10000;
     align-items: center; justify-content: center; padding: 24px;
@@ -158,32 +160,32 @@
     background: none; border: none; color: #64748B; font-size: 0.78rem; cursor: pointer;
     text-decoration: underline; margin-top: 14px; display: inline-block;
   }
-
   #mant-banner {
     display: none; background: #FFFBEB; border: 1px solid #FCD34D; color: #92400E;
     padding: 10px 16px; border-radius: 12px; font-size: 0.85rem; font-weight: 700;
     margin-bottom: 14px; text-align: center;
   }
 
-  #portal-screen { display: none; max-width: 1080px; margin: 0 auto; position: relative; z-index: 2; }
+  /* ===== PORTAL & TOPBAR ===== */
+  #portal-screen { display: none; max-width: 1180px; margin: 0 auto; position: relative; z-index: 2; }
   .topbar, .nav-tabs, .section-panel {
     background: var(--bg-card); backdrop-filter: blur(10px);
-    border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 8px 28px rgba(74,144,226,0.08);
+    border: 1px solid rgba(255,255,255,0.92); box-shadow: 0 8px 28px rgba(74,144,226,0.08);
   }
   .topbar {
     display: flex; justify-content: space-between; align-items: center;
-    border-radius: 16px; padding: 12px 20px; margin-bottom: 18px; flex-wrap: wrap; gap: 16px;
+    border-radius: 16px; padding: 12px 20px; margin-bottom: 16px; flex-wrap: wrap; gap: 14px;
   }
   .topbar-brand { display: flex; align-items: center; gap: 12px; }
   .topbar-logo { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(37,99,235,0.16)); }
   .topbar-brand-text { display: flex; flex-direction: column; gap: 2px; }
   .topbar-brand-title {
-    font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.12rem; line-height: 1.1;
+    font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.15rem; line-height: 1.1;
     background: linear-gradient(135deg, #2563EB 0%, #0D9488 100%);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
   .topbar-brand-sub { font-size: 0.74rem; font-weight: 600; color: var(--text-muted); }
-  .topbar-right { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .topbar-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 
   .user-pill {
     display: flex; align-items: center; gap: 11px; background: var(--bg-input);
@@ -198,10 +200,11 @@
   }
   .btn-logout-icon:hover { background: #FFF1F2; border-color: #FECDD3; color: var(--danger); }
 
+  /* ===== TAGS DE RANGO ===== */
   .rank-tag {
     background: linear-gradient(135deg, #E0F2FE 0%, #CCFBF1 100%); color: #0369A1;
-    border: 1px solid #BAE6FD; font-size: 0.72rem; font-weight: 700; padding: 3px 11px;
-    border-radius: 20px; letter-spacing: 0.5px; display: inline-block;
+    border: 1px solid #BAE6FD; font-size: 0.71rem; font-weight: 700; padding: 3px 10px;
+    border-radius: 20px; letter-spacing: 0.4px; display: inline-block; text-transform: uppercase;
   }
   .rank-thelper  { background: linear-gradient(135deg, #DCFCE7 0%, #BBF7D0 100%); color: #14532D; border-color: #86EFAC; }
   .rank-soporte  { background: linear-gradient(135deg, #FEF9C3 0%, #FDE68A 100%); color: #713F12; border-color: #FCD34D; }
@@ -215,56 +218,203 @@
   .rank-operador { background: linear-gradient(135deg, #FFEDD5 0%, #FED7AA 100%); color: #7C2D12; border-color: #FDBA74; }
   .rank-founder  { background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%); color: #92400E; border: 1px solid #F59E0B; }
 
-  .nav-tabs { position: relative; display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; padding: 8px; border-radius: 14px; }
+  /* ===== NAVEGACIÓN PRINCIPAL (1 SOLA LÍNEA) ===== */
+  .nav-tabs {
+    position: relative; display: flex; align-items: center; gap: 4px;
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    margin-bottom: 16px; padding: 7px; border-radius: 14px;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
   .nav-glider {
     position: absolute; top: 0; left: 0; border-radius: 10px;
     background: linear-gradient(135deg, #E0F2FE 0%, #CCFBF1 100%);
-    box-shadow: 0 2px 10px rgba(74,144,226,0.14); pointer-events: none; z-index: 0; opacity: 0;
-    transition: transform 0.34s cubic-bezier(0.22,1,0.36,1), width 0.34s cubic-bezier(0.22,1,0.36,1), height 0.34s cubic-bezier(0.22,1,0.36,1), opacity 0.2s ease;
+    box-shadow: 0 2px 10px rgba(74,144,226,0.16); pointer-events: none; z-index: 0; opacity: 0;
+    transition: transform 0.3s cubic-bezier(0.22,1,0.36,1), width 0.3s cubic-bezier(0.22,1,0.36,1), height 0.3s cubic-bezier(0.22,1,0.36,1), opacity 0.2s ease;
   }
   .nav-btn {
     position: relative; z-index: 1; background: transparent; color: var(--text-muted);
-    border: none; padding: 10px 16px; border-radius: 10px; cursor: pointer;
-    font-family: 'Outfit', sans-serif; font-size: 0.92rem; font-weight: 600; transition: color 0.2s, background 0.2s;
+    border: none; padding: 9px 13px; border-radius: 10px; cursor: pointer;
+    font-family: 'Outfit', sans-serif; font-size: 0.87rem; font-weight: 600;
+    white-space: nowrap; flex-shrink: 0; transition: color 0.2s, background 0.2s;
   }
-  .nav-btn:hover:not(.active) { background: rgba(247,250,254,0.75); color: var(--text-main); }
+  .nav-btn:hover:not(.active) { background: rgba(247,250,254,0.8); color: var(--text-main); }
   .nav-btn.active { background: transparent; color: var(--accent-deep); }
 
+  /* ===== PANELES Y TIPOGRAFÍA ===== */
   .section-panel { display: none; border-radius: 16px; padding: 28px; animation: fadeIn 0.25s ease; }
   .section-panel.active { display: block; }
-  .section-panel h2 { color: var(--text-main); margin-bottom: 14px; font-size: 1.45rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  @media (max-width: 640px) { .section-panel { padding: 18px; } }
+
+  .section-panel h2 {
+    color: var(--text-main); margin-bottom: 14px; font-size: 1.42rem; font-weight: 700;
+    display: flex; align-items: center; gap: 10px;
+  }
   .section-panel h2::before {
-    content: ""; display: inline-block; width: 6px; height: 22px;
+    content: ""; display: inline-block; width: 6px; height: 22px; flex-shrink: 0;
     background: linear-gradient(180deg, #5B9DF9, #56C2C9); border-radius: 4px;
   }
-  .section-panel p { color: var(--text-muted); line-height: 1.65; margin-bottom: 15px; font-size: 0.94rem; }
+  .section-panel p { color: var(--text-muted); line-height: 1.65; margin-bottom: 14px; font-size: 0.94rem; }
+  .section-panel code:not(.cmd-code) {
+    background: #F1F5F9; color: #0F172A; padding: 1px 6px; border-radius: 5px;
+    font-size: 0.85em; border: 1px solid #E2E8F0;
+  }
 
   .subnav-tabs {
     display: flex; gap: 6px; flex-wrap: wrap; background: var(--bg-abyss); padding: 6px;
-    border-radius: 12px; border: 1px solid var(--border-soft); margin-bottom: 22px;
+    border-radius: 12px; border: 1px solid var(--border-soft); margin-bottom: 20px;
   }
   .subnav-btn {
     background: transparent; color: var(--text-muted); border: none; padding: 8px 16px;
     border-radius: 8px; cursor: pointer; font-size: 0.86rem; font-weight: 600; transition: all 0.2s;
   }
   .subnav-btn:hover { color: var(--text-main); }
-  .subnav-btn.active { background: #FFFFFF; color: var(--accent-deep); box-shadow: 0 2px 8px rgba(74,144,226,0.1); }
+  .subnav-btn.active { background: #FFFFFF; color: var(--accent-deep); box-shadow: 0 2px 8px rgba(74,144,226,0.12); }
   .sub-panel { display: none; animation: fadeIn 0.2s ease; }
   .sub-panel.active { display: block; }
 
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 18px 0; }
-  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 18px 0; }
+  /* ===== GRIDS Y TARJETAS ===== */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 18px 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 18px 0; }
   .info-card {
     background: var(--bg-input); border: 1px solid var(--border-soft); border-radius: 12px; padding: 18px;
-    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
   }
-  .info-card:hover { transform: translateY(-2px); border-color: rgba(74,144,226,0.48); box-shadow: 0 8px 20px rgba(74,144,226,0.14); }
+  .info-card:hover { transform: translateY(-2px); border-color: rgba(74,144,226,0.42); box-shadow: 0 8px 20px rgba(74,144,226,0.12); }
   .info-card.highlight-cyan { background: linear-gradient(145deg, #F0F9FF 0%, #F0FDFA 100%); border-color: #BAE6FD; }
+  .info-card.highlight-bronze { background: linear-gradient(145deg, #F0FDFA 0%, #EFF6FF 100%); border-color: #99F6E4; }
   .info-card.highlight-danger { background: #FFF8F9; border-color: #FECDD3; }
   .info-card.highlight-warn { background: #FFFBEB; border-color: #FDE68A; }
+  .info-card ul, .info-card ol { padding-left: 18px; color: var(--text-muted); font-size: 0.88rem; line-height: 1.65; }
+  .info-card li { margin-bottom: 4px; }
 
+  .card-title {
+    font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1.02rem;
+    color: var(--text-main); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+  }
+  .danger-txt { color: #BE123C !important; }
+
+  .leader-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .leader-header img {
+    width: 56px; height: 56px; border-radius: 12px; border: 2px solid #BAE6FD;
+    background: #FFFFFF; box-shadow: 0 4px 12px rgba(3,105,161,0.12); flex-shrink: 0;
+  }
+
+  .quote-box {
+    margin-top: 12px; padding: 12px 15px; border-radius: 10px;
+    background: linear-gradient(135deg, #F0F9FF 0%, #ECFEFF 100%);
+    border-left: 4px solid var(--accent-main); font-size: 0.88rem; color: var(--text-main); line-height: 1.55;
+  }
+
+  .alert-strip {
+    background: #FFF1F2; border: 1px solid #FECDD3; border-left: 4px solid #E11D48;
+    color: #881337; padding: 12px 16px; border-radius: 10px;
+    font-size: 0.88rem; line-height: 1.55; margin: 14px 0;
+  }
+  .alert-strip strong { color: #881337; }
+
+  .cmd-code {
+    display: inline-block; background: #E0F2FE; color: #0C4A6E;
+    border: 1px solid #BAE6FD; padding: 2px 7px; border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.79rem; font-weight: 600;
+    margin: 2px 0; word-break: break-word;
+  }
+
+  /* ===== BADGES DE ROLES DISCORD ===== */
+  .role-badge {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 700; margin-bottom: 6px; letter-spacing: 0.2px;
+  }
+  .r-low  { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+  .r-med  { background: #FEF9C3; color: #854D0E; border: 1px solid #FDE047; }
+  .r-high { background: #FFEDD5; color: #9A3412; border: 1px solid #FDBA74; }
+  .r-head { background: #FFE4E6; color: #9F1239; border: 1px solid #FDA4AF; }
+  .r-mgmt { background: #F3E8FF; color: #6B21A8; border: 1px solid #D8B4FE; }
+  .r-ent  { background: #E0E7FF; color: #3730A3; border: 1px solid #A5B4FC; }
+
+  /* ===== ACORDEONES DE PROCEDIMIENTOS Y FAQ ===== */
+  .proc-card, .faq-item {
+    background: #FFFFFF; border: 1px solid var(--border-soft); border-radius: 12px;
+    margin-bottom: 11px; overflow: hidden; transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .proc-card:hover, .faq-item:hover { border-color: rgba(74,144,226,0.42); }
+  .proc-card[open], .faq-item[open] {
+    border-color: rgba(74,144,226,0.48); box-shadow: 0 6px 18px rgba(74,144,226,0.09);
+  }
+  .proc-card summary, .faq-item summary {
+    cursor: pointer; list-style: none; padding: 14px 18px;
+    font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.98rem;
+    color: var(--text-main); display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    background: #F8FAFC; transition: background 0.18s;
+  }
+  .proc-card summary::-webkit-details-marker, .faq-item summary::-webkit-details-marker { display: none; }
+  .proc-card summary:hover, .faq-item summary:hover { background: #F0F9FF; }
+  .proc-card summary::after, .faq-item summary::after {
+    content: "+"; font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; font-weight: 700;
+    color: var(--accent-deep); width: 24px; height: 24px; border-radius: 6px;
+    background: #E0F2FE; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .proc-card[open] summary::after, .faq-item[open] summary::after { content: "−"; background: #CCFBF1; color: #0F766E; }
+  .proc-body, .faq-ans {
+    padding: 15px 18px 17px; border-top: 1px solid var(--border-soft);
+    font-size: 0.9rem; color: var(--text-muted); line-height: 1.65;
+  }
+  .proc-body p, .faq-ans p { margin-bottom: 10px; font-size: 0.9rem; }
+  .proc-body p:last-child, .faq-ans p:last-child { margin-bottom: 0; }
+  .proc-body ol, .proc-body ul, .faq-ans ol, .faq-ans ul { padding-left: 20px; margin: 6px 0 10px; }
+  .proc-body li, .faq-ans li { margin-bottom: 5px; }
+
+  /* ===== TARJETAS DE SANCIONES (MUTES / BANEOS) ===== */
+  .sanction-row-card {
+    background: #FFFFFF; border: 1px solid var(--border-soft); border-left: 5px solid var(--accent-main);
+    border-radius: 14px; padding: 18px 20px; margin-bottom: 14px;
+    display: grid; grid-template-columns: 1fr 1.18fr; gap: 22px; align-items: start;
+    box-shadow: 0 3px 12px rgba(15,23,42,0.03);
+  }
+  .sanction-row-card.ban-mode {
+    border-color: #E9D5FF; border-left: 5px solid #881337;
+    background: linear-gradient(180deg, #FFF9FB 0%, #FAF8FF 100%);
+  }
+  @media (max-width: 760px) { .sanction-row-card { grid-template-columns: 1fr; gap: 14px; } }
+
+  .sanction-left h3 {
+    font-family: 'Outfit', sans-serif; font-size: 1.08rem; font-weight: 700;
+    color: var(--text-main); margin-bottom: 10px;
+  }
+  .tier-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+  .tier-list li {
+    font-size: 0.85rem; display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+    padding: 5px 10px; background: #F8FAFC; border-radius: 8px; border: 1px solid #E2E8F0;
+    color: var(--text-muted);
+  }
+  .t-mute, .t-ban, .t-ipban, .t-reset {
+    display: inline-block; padding: 2px 8px; border-radius: 6px;
+    font-size: 0.76rem; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+  }
+  .t-mute  { background: #E0F2FE; color: #0369A1; border: 1px solid #BAE6FD; }
+  .t-ban   { background: #FCE7F3; color: #9D174D; border: 1px solid #FBCFE8; }
+  .t-ipban { background: #FFE4E6; color: #9F1239; border: 1px solid #FDA4AF; }
+  .t-reset { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+  .t-time  { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #0F172A; font-size: 0.82rem; }
+  .t-ord   { color: #64748B; font-size: 0.79rem; }
+
+  .sanction-right { border-left: 1px dashed #CBD5E1; padding-left: 18px; }
+  @media (max-width: 760px) { .sanction-right { border-left: none; border-top: 1px dashed #CBD5E1; padding-left: 0; padding-top: 12px; } }
+  .sanction-right-title {
+    font-family: 'Outfit', sans-serif; font-size: 0.78rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent-deep); margin-bottom: 8px;
+  }
+  .sanction-row-card.ban-mode .sanction-right-title { color: #881337; }
+  .sanction-right p { font-size: 0.88rem; margin-bottom: 8px; line-height: 1.55; }
+  .ej-chip {
+    display: block; background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 3px solid var(--accent-sec);
+    padding: 6px 10px; border-radius: 7px; font-size: 0.82rem; color: var(--text-main);
+    margin-top: 6px; line-height: 1.45;
+  }
+  .sanction-row-card.ban-mode .ej-chip { background: #FFFFFF; border-left-color: #C084FC; }
+
+  /* ===== BOTONES E INPUTS ===== */
   .btn-primary {
-    padding: 11px 18px; background: linear-gradient(135deg, #5B9DF9 0%, #56C2C9 100%);
+    padding: 10px 18px; background: linear-gradient(135deg, #5B9DF9 0%, #56C2C9 100%);
     color: #FFFFFF; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.9rem;
     border: none; border-radius: 10px; cursor: pointer;
     box-shadow: 0 4px 14px rgba(91,157,249,0.28); transition: transform 0.15s, filter 0.2s;
@@ -272,7 +422,8 @@
   .btn-primary:hover { filter: brightness(1.04); transform: translateY(-1px); }
   .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
   .btn-danger { background: linear-gradient(135deg, #F43F5E 0%, #E11D48 100%); }
-  .btn-mini { padding: 6px 12px; border-radius: 8px; border: none; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-mini { padding: 6px 12px; border-radius: 8px; border: none; font-size: 0.79rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-mini:hover { filter: brightness(0.96); }
   .btn-mini-ok { background: #E0F2FE; color: #0369A1; }
   .btn-mini-warn { background: #FEF3C7; color: #92400E; }
   .btn-mini-del { background: #FFE4E6; color: #BE123C; }
@@ -281,10 +432,11 @@
     padding: 7px 10px; border: 1px solid var(--border-soft); border-radius: 8px;
     background: #FFFFFF; font-size: 0.84rem; color: var(--text-main); outline: none;
   }
-  .sotw-input { width: 60px; text-align: center; font-family: 'JetBrains Mono', monospace; }
+  .sotw-input { width: 54px; text-align: center; font-family: 'JetBrains Mono', monospace; padding: 5px 4px; }
   .input-inline:focus, .sotw-input:focus, .sotw-select:focus { border-color: var(--accent-main); box-shadow: 0 0 0 2px rgba(74,144,226,0.16); }
 
-  .table-wrap { width: 100%; overflow-x: auto; margin-top: 10px; }
+  /* ===== TABLAS ===== */
+  .table-wrap { width: 100%; overflow-x: auto; margin-top: 8px; }
   .rename-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.86rem; }
   .rename-table th {
     background: var(--bg-abyss); color: var(--text-main); font-family: 'Outfit', sans-serif;
@@ -293,91 +445,108 @@
   .rename-table td { padding: 10px 11px; border-bottom: 1px solid var(--border-soft); color: var(--text-muted); vertical-align: middle; }
   .rename-table tr:hover td { background: var(--bg-input); }
 
-  .sanction-row-card {
-    background: #FFFFFF; border: 1px solid var(--border-soft); border-left: 5px solid var(--accent-main);
-    border-radius: 14px; padding: 18px 20px; margin-bottom: 14px;
-    display: grid; grid-template-columns: 1fr 1.15fr; gap: 22px; align-items: start;
-  }
-  .sanction-row-card.ban-mode { border-color: #E9D5FF; border-left: 5px solid #881337; background: linear-gradient(180deg,#FFF9FB 0%,#FAF8FF 100%); }
-  @media (max-width: 760px) { .sanction-row-card { grid-template-columns: 1fr; gap: 14px; } }
-  .tier-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
-  .tier-list li { font-size: 0.88rem; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 4px 8px; background: #F8FAFC; border-radius: 8px; border: 1px solid #E2E8F0; }
-  .sanction-right { border-left: 1px dashed #CBD5E1; padding-left: 18px; }
-  @media (max-width: 760px) { .sanction-right { border-left: none; border-top: 1px dashed #CBD5E1; padding-left: 0; padding-top: 12px; } }
-
-  .sotw-podium { display: flex; justify-content: center; align-items: flex-end; gap: 14px; margin: 14px 0 22px; flex-wrap: wrap; }
+  /* ===== PODIOS SOTW & TOP TICKETS (PIRÁMIDE) ===== */
+  .sotw-podium { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 8px 0 12px; }
+  .podium-row-top { display: flex; justify-content: center; width: 100%; }
+  .podium-row-bot { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; width: 100%; }
   .podium-card {
-    position: relative; overflow: hidden; min-width: 150px; padding: 16px 18px;
+    position: relative; overflow: hidden; width: 154px; padding: 14px 12px;
     background: linear-gradient(180deg, #FFFFFF 0%, #F0F9FF 100%); border: 1px solid #BAE6FD;
     border-radius: 16px; text-align: center; box-shadow: 0 8px 20px rgba(74,144,226,0.12);
     transition: transform 0.25s ease, box-shadow 0.25s ease;
   }
-  .podium-skin { width: 58px; height: 58px; border-radius: 12px; margin: 0 auto 8px; display: block; background: #FFF; border: 1px solid var(--border-soft); }
-  .podium-card.podium-1 { border: 2px solid #FBBF24; background: linear-gradient(180deg,#FFFBEB 0%,#FEF3C7 100%); box-shadow: 0 12px 28px rgba(245,158,11,0.26); }
+  .podium-card.podium-1 {
+    width: 178px; border: 2px solid #FBBF24;
+    background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%);
+    box-shadow: 0 12px 28px rgba(245,158,11,0.24);
+  }
   .podium-card.podium-1::after {
     content: ""; position: absolute; top: -30%; left: -130%; width: 65%; height: 160%;
-    background: linear-gradient(115deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.78) 50%, rgba(255,255,255,0) 100%);
-    transform: skewX(-22deg); pointer-events: none; animation: goldShimmer 3.2s ease-in-out infinite;
+    background: linear-gradient(115deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.75) 50%, rgba(255,255,255,0) 100%);
+    transform: skewX(-22deg); pointer-events: none; animation: goldShimmer 3.4s ease-in-out infinite;
   }
   @keyframes goldShimmer { 0% { left: -130%; } 35% { left: 170%; } 100% { left: 170%; } }
   .podium-card.podium-2 { border: 1.5px solid #94A3B8; }
   .podium-card.podium-3 { border: 1.5px solid #D97706; }
-  .podium-medal { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 0.85rem; margin-bottom: 6px; display: block; }
+  .podium-medal { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 0.82rem; margin-bottom: 6px; display: block; color: var(--text-main); }
+  .podium-skin { width: 52px; height: 52px; border-radius: 11px; margin: 0 auto 7px; display: block; background: #FFF; border: 1px solid var(--border-soft); }
   .gold-sparkle { position: absolute; pointer-events: none; font-size: 14px; z-index: 6; animation: floatSparkle 0.95s ease-out forwards; }
   @keyframes floatSparkle { 0% { opacity: 0; transform: translateY(0) scale(0.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-40px) scale(1.2) rotate(25deg); } }
 
-  .staff-roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; margin: 12px 0 24px; }
+  /* ===== STAFF LIST ===== */
+  .staff-roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 16px; margin: 8px 0 18px; }
   .staff-roster-card {
-    position: relative; overflow: hidden; background: linear-gradient(180deg,#FFFFFF 0%,#F8FAFC 100%);
-    border: 1.5px solid var(--border-soft); border-radius: 18px; padding: 24px 16px 20px;
+    position: relative; overflow: hidden; background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+    border: 1.5px solid var(--border-soft); border-radius: 18px; padding: 22px 14px 18px;
     display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer;
-    box-shadow: 0 4px 14px rgba(15,23,42,0.05); transition: transform 0.24s, box-shadow 0.24s, border-color 0.24s;
+    box-shadow: 0 4px 14px rgba(15,23,42,0.05); transition: transform 0.22s, box-shadow 0.22s, border-color 0.22s;
   }
   .staff-roster-card:hover { transform: translateY(-4px); border-color: #60A5FA; box-shadow: 0 12px 26px rgba(74,144,226,0.18); }
-  .staff-rank-icon { position: absolute; top: 12px; right: 12px; font-size: 1.05rem; z-index: 2; }
-  .staff-roster-card.card-founder { background: linear-gradient(180deg,#FFFDF5 0%,#FEF3C7 100%); border-color: #FBBF24; }
+  .staff-rank-icon { position: absolute; top: 10px; right: 12px; font-size: 1rem; z-index: 2; }
+  .staff-roster-card.card-founder  { background: linear-gradient(180deg,#FFFDF5 0%,#FEF3C7 100%); border-color: #FBBF24; }
   .staff-roster-card.card-operador { background: linear-gradient(180deg,#FFFFFF 0%,#FFF7ED 100%); border-color: #FDBA74; }
-  .staff-roster-card.card-manager { background: linear-gradient(180deg,#FFFFFF 0%,#ECFEFF 100%); border-color: #67E8F9; }
-  .staff-roster-card.card-sradmin { background: linear-gradient(180deg,#FFFFFF 0%,#FEF2F2 100%); border-color: #FCA5A5; }
-  .staff-roster-card.card-admin { background: linear-gradient(180deg,#FFFFFF 0%,#FFF1F2 100%); border-color: #FDA4AF; }
-  .staff-roster-card.card-jradmin { background: linear-gradient(180deg,#FFFFFF 0%,#F5F3FF 100%); border-color: #C4B5FD; }
-  .staff-roster-card.card-srmod { background: linear-gradient(180deg,#FFFFFF 0%,#FAF5FF 100%); border-color: #D8B4FE; }
-  .staff-roster-card.card-modplus { background: linear-gradient(180deg,#FFFFFF 0%,#EFF6FF 100%); border-color: #93C5FD; }
-  .staff-roster-card.card-mod { background: linear-gradient(180deg,#FFFFFF 0%,#F0F9FF 100%); border-color: #7DD3FC; }
-  .staff-roster-card.card-soporte { background: linear-gradient(180deg,#FFFFFF 0%,#FEFCE8 100%); border-color: #FDE047; }
-  .staff-roster-card.card-thelper { background: linear-gradient(180deg,#FFFFFF 0%,#F0FDF4 100%); border-color: #86EFAC; }
-  .staff-roster-skin { width: 96px; height: 128px; object-fit: contain; margin-bottom: 12px; filter: drop-shadow(0 6px 10px rgba(15,23,42,0.18)); }
-  .staff-roster-nick { font-family: 'Outfit', sans-serif; font-size: 1.14rem; font-weight: 800; margin-bottom: 7px; }
-  .staff-role-sub { margin-top: 8px; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+  .staff-roster-card.card-manager  { background: linear-gradient(180deg,#FFFFFF 0%,#ECFEFF 100%); border-color: #67E8F9; }
+  .staff-roster-card.card-sradmin  { background: linear-gradient(180deg,#FFFFFF 0%,#FEF2F2 100%); border-color: #FCA5A5; }
+  .staff-roster-card.card-admin    { background: linear-gradient(180deg,#FFFFFF 0%,#FFF1F2 100%); border-color: #FDA4AF; }
+  .staff-roster-card.card-jradmin  { background: linear-gradient(180deg,#FFFFFF 0%,#F5F3FF 100%); border-color: #C4B5FD; }
+  .staff-roster-card.card-srmod    { background: linear-gradient(180deg,#FFFFFF 0%,#FAF5FF 100%); border-color: #D8B4FE; }
+  .staff-roster-card.card-modplus  { background: linear-gradient(180deg,#FFFFFF 0%,#EFF6FF 100%); border-color: #93C5FD; }
+  .staff-roster-card.card-mod      { background: linear-gradient(180deg,#FFFFFF 0%,#F0F9FF 100%); border-color: #7DD3FC; }
+  .staff-roster-card.card-soporte  { background: linear-gradient(180deg,#FFFFFF 0%,#FEFCE8 100%); border-color: #FDE047; }
+  .staff-roster-card.card-thelper  { background: linear-gradient(180deg,#FFFFFF 0%,#F0FDF4 100%); border-color: #86EFAC; }
+  .staff-roster-skin { width: 92px; height: 122px; object-fit: contain; margin-bottom: 10px; filter: drop-shadow(0 6px 10px rgba(15,23,42,0.18)); }
+  .staff-roster-nick { font-family: 'Outfit', sans-serif; font-size: 1.08rem; font-weight: 800; margin-bottom: 6px; color: var(--text-main); }
+  .staff-role-sub { margin-top: 7px; font-size: 0.76rem; font-weight: 600; color: var(--text-muted); }
 
+  /* ===== EVALUACIONES ===== */
   .quiz-card {
     background: #FFFFFF; border: 1px solid var(--border-soft); border-radius: 12px;
     padding: 16px 18px; margin-bottom: 14px;
   }
-  .quiz-card.q-ok { border-color: #34D399; background: #ECFDF5; }
-  .quiz-card.q-bad { border-color: #FB7185; background: #FFF1F2; }
+  .quiz-card.q-open { border-left: 4px solid #8B5CF6; }
+  .quiz-card.q-ok   { border-color: #34D399; background: #ECFDF5; }
+  .quiz-card.q-bad  { border-color: #FB7185; background: #FFF1F2; }
   .quiz-opt {
-    display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; margin-top: 6px;
+    display: flex; align-items: flex-start; gap: 8px; padding: 9px 12px; margin-top: 6px;
     background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; cursor: pointer; font-size: 0.89rem;
+    transition: background 0.15s, border-color 0.15s;
   }
   .quiz-opt:hover { background: #E0F2FE; border-color: #BAE6FD; }
-  .quiz-textarea { width: 100%; min-height: 90px; margin-top: 8px; padding: 10px; border: 1px solid var(--border-soft); border-radius: 8px; font-size: 0.89rem; }
-  .quiz-exp { margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-size: 0.84rem; background: rgba(255,255,255,0.85); border-left: 3px solid var(--accent-main); }
+  .quiz-opt.lbl-ok  { background: #DCFCE7 !important; border-color: #22C55E !important; color: #14532D; font-weight: 600; }
+  .quiz-opt.lbl-bad { background: #FEE2E2 !important; border-color: #EF4444 !important; color: #7F1D1D; }
+  .quiz-textarea {
+    width: 100%; min-height: 96px; margin-top: 8px; padding: 10px 12px;
+    border: 1px solid var(--border-soft); border-radius: 8px; font-size: 0.89rem;
+    resize: vertical; font-family: inherit;
+  }
+  .quiz-exp {
+    margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-size: 0.84rem;
+    background: rgba(255,255,255,0.9); border-left: 3px solid var(--accent-main); line-height: 1.5;
+  }
 
+  /* ===== LOGS & EXTRAS ===== */
   .log-badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
   .lb-login { background: #DCFCE7; color: #166534; }
-  .lb-deny { background: #FFE4E6; color: #9F1239; }
-  .lb-open { background: #E0F2FE; color: #075985; }
-  .lb-exam { background: #F3E8FF; color: #6B21A8; }
+  .lb-deny  { background: #FFE4E6; color: #9F1239; }
+  .lb-open  { background: #E0F2FE; color: #075985; }
+  .lb-exam  { background: #F3E8FF; color: #6B21A8; }
   .lb-admin { background: #FEF3C7; color: #92400E; }
+
+  .mgmt-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+  .mgmt-pill-btn {
+    background: #FFFFFF; border: 1px solid var(--border-soft); color: var(--text-muted);
+    padding: 7px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.18s;
+  }
+  .mgmt-pill-btn:hover { border-color: var(--accent-main); color: var(--text-main); }
+  .mgmt-pill-btn.active { background: linear-gradient(135deg, #E0F2FE 0%, #CCFBF1 100%); color: #0369A1; border-color: #7DD3FC; }
 
   .copy-toast {
     position: fixed; bottom: 22px; right: 22px; background: #0F172A; color: #F8FAFC;
     padding: 10px 16px; border-radius: 10px; font-size: 0.84rem; font-weight: 600;
     box-shadow: 0 10px 24px rgba(15,23,42,0.25); z-index: 10002;
   }
-  .form-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
-  .empty-state { padding: 20px; text-align: center; color: var(--text-muted); font-size: 0.9rem; background: var(--bg-input); border-radius: 12px; }
+  .form-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .empty-state { padding: 20px; text-align: center; color: var(--text-muted); font-size: 0.9rem; background: var(--bg-input); border-radius: 12px; border: 1px solid var(--border-soft); }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 </style>
 </head>
@@ -402,7 +571,6 @@
 </div>
 
 <div id="bubble-layer"></div>
-<div id="watermark-layer"></div>
 
 <div id="mant-overlay">
   <div class="mant-card">
@@ -449,9 +617,9 @@
 
     <div class="topbar-right">
       <div class="user-pill">
-        <img id="user-avatar" src="" alt="Avatar" onerror="this.onerror=null;this.src='https://minotar.net/helm/MHF_Steve/64.png';">
+        <img id="user-avatar" src="" alt="Avatar">
         <div class="user-pill-info">
-          <strong id="display-nick" style="font-size:0.96rem; line-height:1.1;"></strong>
+          <strong id="display-nick" style="font-size:0.95rem; line-height:1.1;"></strong>
           <span id="display-rango" class="rank-tag"></span>
         </div>
         <div class="user-pill-divider"></div>
@@ -472,20 +640,32 @@
 
 <script>
   // =========================================================================
-  // CONFIGURACIÓN (solo pega tu URL /exec de Apps Script)
+  // CONFIGURACIÓN
   // =========================================================================
   const GOOGLE_CLIENT_ID = "764772972381-6h886d99eiqlvmpmt1c614mdlhiof7oj.apps.googleusercontent.com";
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwwIFcI6ba4WENcZ9wQgubiwJFjUn323EnF2eAYpAr9fXycIMGltF8GCrmDA_qZDVcWMg/exec";
 
   const SESSION_KEY = "kraken_session_token_v2";
   const RANGOS_LIST = ["THELPER", "SOPORTE", "MOD", "MOD+", "SRMOD", "JRADMIN", "ADMIN", "SRADMIN", "MANAGER", "OPERADOR", "FOUNDER"];
+  const NIVEL_RANGO = {
+    THELPER: 1, SOPORTE: 2, MOD: 3, "MOD+": 4, SRMOD: 5,
+    JRADMIN: 6, ADMIN: 7, SRADMIN: 8, MANAGER: 9, OPERADOR: 10, FOUNDER: 11
+  };
+  const TITULOS_GRUPO_STAFF = {
+    FOUNDER: "👑 Founders", OPERADOR: "⚡ Operador", MANAGER: "🛡️ Manager",
+    SRADMIN: "💠 Senior Admins", ADMIN: "🔷 Admins", JRADMIN: "🔹 Junior Admins",
+    SRMOD: "🟣 Senior Moderators", "MOD+": "🔵 Mod+", MOD: "🟦 Mod",
+    SOPORTE: "🟡 Soporte", THELPER: "🟢 Trial Helper"
+  };
 
   let currentUser = null;
   let currentMantenimiento = false;
   let cachedSotw = [];
   let cachedStaff = [];
+  let cachedExamenes = [];
   let cachedLogs = [];
   let activeQuiz = null;
+  let confirmBajaNick = null;
 
   // =========================================================================
   // UTILIDADES
@@ -504,6 +684,16 @@
     return /^https?:\/\//i.test(u) ? u : "";
   }
 
+  function fmtNum(val) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return "0";
+    return n.toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1");
+  }
+
+  function urlAvatarMC(nick, size = 64) {
+    return `https://mc-heads.net/avatar/${encodeURIComponent(String(nick || "MHF_Steve").trim())}/${size}`;
+  }
+
   function showToast(text) {
     const prev = document.querySelector(".copy-toast");
     if (prev) prev.remove();
@@ -517,30 +707,18 @@
   function lanzarBurbujas() {
     const layer = document.getElementById("bubble-layer");
     if (!layer) return;
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 24; i++) {
       const b = document.createElement("span");
       b.className = "sea-bubble";
       const size = 14 + Math.random() * 44;
       b.style.width = size + "px";
       b.style.height = size + "px";
       b.style.left = (Math.random() * 100) + "vw";
-      b.style.setProperty("--dur", (0.9 + Math.random() * 0.9) + "s");
+      b.style.setProperty("--dur", (0.85 + Math.random() * 0.85) + "s");
       b.style.setProperty("--drift", (Math.random() * 60 - 30) + "px");
       layer.appendChild(b);
-      setTimeout(() => b.remove(), 2000);
+      setTimeout(() => b.remove(), 1900);
     }
-  }
-
-  function aplicarWatermark(user) {
-    const wm = document.getElementById("watermark-layer");
-    if (!wm || !user) return;
-    const hoy = new Date().toISOString().slice(0, 10);
-    const texto = `${user.nick} • ${user.email} • ${hoy}`
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="380" height="220">` +
-      `<text x="20" y="120" fill="#0F172A" fill-opacity="0.045" font-family="Arial, sans-serif" font-size="14" font-weight="700" transform="rotate(-22 190 110)">${texto}</text>` +
-      `</svg>`;
-    wm.style.backgroundImage = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
   }
 
   function getRankClass(rango) {
@@ -556,22 +734,22 @@
     if (r === "MOD") return "rank-mod";
     if (r === "SOPORTE") return "rank-soporte";
     if (r === "THELPER") return "rank-thelper";
-    return "";
+    return "rank-manager";
   }
 
-  function getRankStyleConfig(rankText) {
-    const r = String(rankText || "").toLowerCase().replace(/[^a-z+]/g, "");
-    if (r.includes("founder"))  return { cls: "card-founder",  icon: "👑", sub: "Fundador • KrakenMC" };
-    if (r.includes("operador")) return { cls: "card-operador", icon: "⚙️", sub: "Administración • Equipo Staff" };
-    if (r.includes("manager"))  return { cls: "card-manager",  icon: "🧭", sub: "Gestión • Equipo Staff" };
-    if (r.includes("sradmin"))  return { cls: "card-sradmin",  icon: "🛡️", sub: "Dirección • Red" };
-    if (r.includes("jradmin"))  return { cls: "card-jradmin",  icon: "🔰", sub: "Sub-Administración" };
-    if (r.includes("admin"))    return { cls: "card-admin",    icon: "⚔️", sub: "Administración" };
-    if (r.includes("srmod"))    return { cls: "card-srmod",    icon: "🔮", sub: "Rollbacks & Moderación" };
-    if (r.includes("mod+"))     return { cls: "card-modplus",  icon: "🔨", sub: "Moderación avanzada" };
-    if (r.includes("mod"))      return { cls: "card-mod",      icon: "⚖️", sub: "Moderación básica" };
-    if (r.includes("soporte"))  return { cls: "card-soporte",  icon: "🎫", sub: "Atención & Tickets" };
-    if (r.includes("helper"))   return { cls: "card-thelper",  icon: "🌱", sub: "Staff en Prueba" };
+  function getRankStyleConfig(rKey) {
+    const r = String(rKey || "").toUpperCase().replace(/\s+/g, "");
+    if (r === "FOUNDER")  return { cls: "card-founder",  icon: "👑", sub: "Fundador • KrakenMC" };
+    if (r === "OPERADOR") return { cls: "card-operador", icon: "⚙️", sub: "Administración • Equipo Staff" };
+    if (r === "MANAGER")  return { cls: "card-manager",  icon: "🧭", sub: "Gestión • Equipo Staff" };
+    if (r === "SRADMIN")  return { cls: "card-sradmin",  icon: "🛡️", sub: "Dirección • Red" };
+    if (r === "JRADMIN")  return { cls: "card-jradmin",  icon: "🔰", sub: "Sub-Administración" };
+    if (r === "ADMIN")    return { cls: "card-admin",    icon: "⚔️", sub: "Administración" };
+    if (r === "SRMOD")    return { cls: "card-srmod",    icon: "🔮", sub: "Rollbacks & Moderación" };
+    if (r === "MOD+")     return { cls: "card-modplus",  icon: "🔨", sub: "Moderación avanzada" };
+    if (r === "MOD")      return { cls: "card-mod",      icon: "⚖️", sub: "Moderación básica" };
+    if (r === "SOPORTE")  return { cls: "card-soporte",  icon: "🎫", sub: "Atención & Tickets" };
+    if (r === "THELPER")  return { cls: "card-thelper",  icon: "🌱", sub: "Staff en Prueba" };
     return { cls: "", icon: "🌊", sub: "Equipo Staff" };
   }
 
@@ -601,13 +779,19 @@
     document.getElementById("mant-overlay").style.display = "none";
   }
 
+  // Fallback global para skins / avatares MC sin romper comillas
+  document.addEventListener("error", e => {
+    const img = e.target;
+    if (img && img.tagName === "IMG" && img.dataset.mcnick && !img.dataset.fellback) {
+      img.dataset.fellback = "1";
+      img.src = `https://minotar.net/helm/${encodeURIComponent(img.dataset.mcnick)}/64.png`;
+    }
+  }, true);
+
   // =========================================================================
   // COMUNICACIÓN CON APPS SCRIPT
   // =========================================================================
   async function apiCall(payload) {
-    if (!SCRIPT_URL || SCRIPT_URL.includes("PEGA_AQUI")) {
-      throw new Error("Falta configurar SCRIPT_URL con el enlace /exec de tu Apps Script.");
-    }
     const token = sessionStorage.getItem(SESSION_KEY) || "";
     const res = await fetch(SCRIPT_URL, {
       method: "POST",
@@ -629,7 +813,7 @@
       setError(data.error || "Tu sesión expiró.");
       throw new Error(data.error || "Sesión expirada.");
     }
-if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
+    if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
       mostrarMantenimiento(data.error);
       throw new Error(data.error || "En mantenimiento.");
     }
@@ -669,11 +853,8 @@ if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
     try {
       const data = await apiCall({ action: "login_google", idToken: response.credential, _allowMant: true });
       if (!data.ok) {
-        if (data.mantenimiento) {
-          mostrarMantenimiento(data.error);
-        } else {
-          setError(data.error || "Acceso denegado.");
-        }
+        if (data.mantenimiento) mostrarMantenimiento(data.error);
+        else setError(data.error || "Acceso denegado.");
         return;
       }
       sessionStorage.setItem(SESSION_KEY, data.sessionToken);
@@ -704,29 +885,29 @@ if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
     const rangoEl = document.getElementById("display-rango");
     rangoEl.textContent = formatearRangoBonito(currentUser.rango);
     rangoEl.className = "rank-tag " + getRankClass(currentUser.rango);
-    document.getElementById("user-avatar").src = `https://mc-heads.net/avatar/${encodeURIComponent(currentUser.nick)}/64`;
 
-    aplicarWatermark(currentUser);
+    const av = document.getElementById("user-avatar");
+    av.dataset.mcnick = currentUser.nick;
+    delete av.dataset.fellback;
+    av.src = urlAvatarMC(currentUser.nick, 64);
+
     renderizarPortal(data.secciones || []);
   }
 
   async function cerrarSesion() {
-    try {
-      await apiCall({ action: "logout", _allowMant: true });
-    } catch (_) {}
+    try { await apiCall({ action: "logout", _allowMant: true }); } catch (_) {}
     sessionStorage.removeItem(SESSION_KEY);
     currentUser = null;
     if (window.google && google.accounts && google.accounts.id) {
       google.accounts.id.disableAutoSelect();
     }
-    document.getElementById("watermark-layer").style.backgroundImage = "";
     document.getElementById("portal-screen").style.display = "none";
     document.body.classList.remove("in-portal");
     setError("");
   }
 
   // =========================================================================
-  // RENDERIZADO DINÁMICO DE PESTAÑAS + MÓDULOS NATIVOS
+  // RENDERIZADO DE PESTAÑAS (ORDEN Y ESTILO ORIGINAL)
   // =========================================================================
   function renderizarPortal(secciones) {
     const nav = document.getElementById("dynamic-nav");
@@ -734,11 +915,91 @@ if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
     nav.innerHTML = `<div class="nav-glider"></div>`;
     content.innerHTML = "";
 
-    const idsExistentes = new Set();
+    const tieneMgmt = Boolean(currentUser.esCupula || currentUser.puedeGestionarExamenes);
 
-    // 1. Secciones servidas desde Code.gs (obtenerSeccionesGuia)
-    secciones.forEach((sec) => {
-      idsExistentes.add(String(sec.id || "").toLowerCase());
+    const tabEvaluaciones = {
+      id: "evaluaciones_nativo",
+      titulo: "Evaluaciones",
+      html: `
+        <div class="subnav-tabs">
+          <button type="button" class="subnav-btn active" data-sub="practica" onclick="abrirQuizTab('PRACTICA', this)">🧪 Zona de Pruebas</button>
+          <button type="button" class="subnav-btn" data-sub="promote" onclick="abrirQuizTab('EXAMEN_PROMOTE', this)">🎓 Examen de Promote</button>
+        </div>
+        <h2 id="eval-heading">Zona de Pruebas</h2>
+        <div id="quiz-controls"></div>
+        <div id="quiz-area"></div>
+      `
+    };
+
+    const tabStaffInfo = {
+      id: "staff_info_nativo",
+      titulo: "Staff Info",
+      html: `
+        <div class="subnav-tabs">
+          <button type="button" class="subnav-btn active" data-sub="info_sotw" onclick="abrirStaffSub('info_sotw', this)">SOTW y Top Tickets</button>
+          <button type="button" class="subnav-btn" data-sub="info_roster" onclick="abrirStaffSub('info_roster', this)">Staff List</button>
+          ${tieneMgmt ? `<button type="button" class="subnav-btn" data-sub="info_mgmt" onclick="abrirStaffSub('info_mgmt', this)">Panel Management</button>` : ""}
+        </div>
+
+        <div class="sub-panel active" id="sub-info_sotw">
+          <h2>SOTW y Top Tickets</h2>
+          <p>Clasificación semanal del equipo Staff en <strong>KrakenMC</strong>.</p>
+          <div class="grid-2" style="margin-bottom:18px;">
+            <div class="info-card" style="background:#FFFFFF;">
+              <h3 style="color:var(--accent-deep); margin-bottom:10px; text-align:center;">🏆 Podio SOTW (Top 3 Puntos)</h3>
+              <div id="sotw-podium-box" class="sotw-podium"></div>
+            </div>
+            <div class="info-card" style="background:#FFFFFF;">
+              <h3 style="color:#0D9488; margin-bottom:10px; text-align:center;">🎫 Top 3 Tickets Atendidos</h3>
+              <div id="tickets-podium-box" class="sotw-podium"></div>
+            </div>
+          </div>
+          <h3 style="color:var(--accent-deep); margin:18px 0 8px;">📊 Tabla General SOTW</h3>
+          <div id="sotw-table-box"></div>
+        </div>
+
+        <div class="sub-panel" id="sub-info_roster">
+          <h2>Staff List</h2>
+          <p>Integrantes del Staff Team de <strong>KrakenMC</strong> (haz clic en cualquier tarjeta para copiar su nick).</p>
+          <div id="staff-list-box"></div>
+        </div>
+
+        ${tieneMgmt ? `
+        <div class="sub-panel" id="sub-info_mgmt">
+          <h2>Panel Management</h2>
+          <div class="mgmt-pills" id="mgmt-pills">
+            <button type="button" class="mgmt-pill-btn active" data-mtab="examenes" onclick="cargarManagementTab('examenes', this)">🎓 Exámenes</button>
+            ${currentUser.esCupula ? `
+              <button type="button" class="mgmt-pill-btn" data-mtab="staff" onclick="cargarManagementTab('staff', this)">👥 Staff &amp; Gmails</button>
+              <button type="button" class="mgmt-pill-btn" data-mtab="sotw_edit" onclick="cargarManagementTab('sotw_edit', this)">📊 Métricas SOTW</button>
+              <button type="button" class="mgmt-pill-btn" data-mtab="logs" onclick="cargarManagementTab('logs', this)">📋 Logs</button>
+              <button type="button" class="mgmt-pill-btn" data-mtab="sistema" onclick="cargarManagementTab('sistema', this)">🛠️ Mantenimiento</button>
+            ` : ""}
+          </div>
+          <div id="mgmt-area"></div>
+        </div>` : ""}
+      `
+    };
+
+    // Insertar Evaluaciones y Staff Info justo antes de "Preguntas Frecuentes" (como antes)
+    const idsExistentes = new Set(secciones.map(s => String(s.id || "").toLowerCase()));
+    const tabsFinal = [];
+    let insertados = false;
+
+    secciones.forEach(sec => {
+      if (!insertados && String(sec.id || "").toLowerCase() === "faq") {
+        if (!idsExistentes.has("evaluaciones_nativo")) tabsFinal.push(tabEvaluaciones);
+        if (!idsExistentes.has("staff_info_nativo")) tabsFinal.push(tabStaffInfo);
+        insertados = true;
+      }
+      tabsFinal.push(sec);
+    });
+    if (!insertados) {
+      if (!idsExistentes.has("evaluaciones_nativo")) tabsFinal.push(tabEvaluaciones);
+      if (!idsExistentes.has("staff_info_nativo")) tabsFinal.push(tabStaffInfo);
+    }
+
+    tabsFinal.forEach(sec => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "nav-btn";
@@ -756,74 +1017,21 @@ if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
         let subPanelsHtml = "";
         sec.subsecciones.forEach((sub, idx) => {
           subNavHtml += `<button type="button" class="subnav-btn ${idx === 0 ? "active" : ""}" data-sub="${esc(sub.id)}" onclick="abrirSubSeccion('${esc(sec.id)}','${esc(sub.id)}')">${esc(sub.titulo)}</button>`;
-          subPanelsHtml += `<div class="sub-panel ${idx === 0 ? "active" : ""}" id="sub-${esc(sec.id)}-${esc(sub.id)}">${sub.html || ""}</div>`;
+          subPanelsHtml += `<div class="sub-panel ${idx === 0 ? "active" : ""}" id="sub-${esc(sec.id)}-${esc(sub.id)}"><h2>${esc(sub.titulo)}</h2>${sub.html || ""}</div>`;
         });
         subNavHtml += `</div>`;
-        panel.innerHTML = `<h2>${esc(sec.titulo)}</h2>${subNavHtml}${subPanelsHtml}`;
+        panel.innerHTML = subNavHtml + subPanelsHtml;
       } else {
-        panel.innerHTML = `<h2>${esc(sec.titulo)}</h2>${sec.html || ""}`;
+        panel.innerHTML = sec.html || "";
       }
       content.appendChild(panel);
     });
 
-    // 2. Módulos integrados conectados al backend (si no vienen ya definidos)
-    if (!idsExistentes.has("sotw_nativo")) {
-      agregarTabNativo(nav, content, "sotw_nativo", "🏆 SOTW & Staff", `
-        <h2>Staff of the Week &amp; Equipo</h2>
-        <div id="sotw-podium-box"></div>
-        <div id="sotw-table-box"></div>
-        <h2 style="margin-top:26px;">Lista del Staff</h2>
-        <div id="staff-list-box"></div>
-      `);
-    }
-
-    if (!idsExistentes.has("evaluaciones_nativo")) {
-      agregarTabNativo(nav, content, "evaluaciones_nativo", "📝 Evaluaciones", `
-        <h2>Evaluaciones del Staff</h2>
-        <div class="subnav-tabs">
-          <button type="button" class="subnav-btn active" data-sub="practica" onclick="abrirQuizTab('PRACTICA', this)">Práctica Libre</button>
-          <button type="button" class="subnav-btn" data-sub="promote" onclick="abrirQuizTab('EXAMEN_PROMOTE', this)">Examen de Promote</button>
-        </div>
-        <div id="quiz-controls"></div>
-        <div id="quiz-area"></div>
-      `);
-    }
-
-    if (currentUser.esCupula || currentUser.puedeGestionarExamenes) {
-      const subBtns = [];
-      subBtns.push(`<button type="button" class="subnav-btn active" data-sub="examenes" onclick="cargarManagementTab('examenes', this)">Exámenes</button>`);
-      if (currentUser.esCupula) {
-        subBtns.push(`<button type="button" class="subnav-btn" data-sub="staff" onclick="cargarManagementTab('staff', this)">Staff &amp; Gmails</button>`);
-        subBtns.push(`<button type="button" class="subnav-btn" data-sub="sotw_edit" onclick="cargarManagementTab('sotw_edit', this)">Métricas SOTW</button>`);
-        subBtns.push(`<button type="button" class="subnav-btn" data-sub="logs" onclick="cargarManagementTab('logs', this)">Logs</button>`);
-        subBtns.push(`<button type="button" class="subnav-btn" data-sub="sistema" onclick="cargarManagementTab('sistema', this)">Mantenimiento</button>`);
-      }
-      agregarTabNativo(nav, content, "management_nativo", "🛡️ Management", `
-        <h2>Panel Management</h2>
-        <div class="subnav-tabs">${subBtns.join("")}</div>
-        <div id="mgmt-area"></div>
-      `);
-    }
-
     const firstBtn = nav.querySelector(".nav-btn");
     if (firstBtn) abrirSeccion(firstBtn.dataset.section, true);
-    enhanceStaffList();
-  }
-
-  function agregarTabNativo(nav, content, id, titulo, innerHtml) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "nav-btn";
-    btn.dataset.section = id;
-    btn.textContent = titulo;
-    btn.onclick = () => abrirSeccion(id);
-    nav.appendChild(btn);
-
-    const panel = document.createElement("div");
-    panel.className = "section-panel";
-    panel.id = "sec-" + id;
-    panel.innerHTML = innerHtml;
-    content.appendChild(panel);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => moverGlider(true));
+    }
   }
 
   function abrirSeccion(id, silentLog) {
@@ -835,10 +1043,11 @@ if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
       apiCall({ action: "log_section", seccion: id }).catch(() => {});
     }
 
-    if (id === "sotw_nativo") cargarSotwYStaff();
-    if (id === "evaluaciones_nativo") abrirQuizTab("PRACTICA", document.querySelector("#sec-evaluaciones_nativo .subnav-btn"));
-    if (id === "management_nativo") cargarManagementTab("examenes", document.querySelector("#sec-management_nativo .subnav-btn"));
-    enhanceStaffList();
+    if (id === "staff_info_nativo") cargarSotwYStaff();
+    if (id === "evaluaciones_nativo") {
+      const firstSub = document.querySelector("#sec-evaluaciones_nativo .subnav-btn");
+      abrirQuizTab("PRACTICA", firstSub);
+    }
   }
 
   function abrirSubSeccion(secId, subId) {
@@ -847,6 +1056,19 @@ if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
     panel.querySelectorAll(".subnav-btn").forEach(b => b.classList.toggle("active", b.dataset.sub === subId));
     panel.querySelectorAll(".sub-panel").forEach(p => p.classList.toggle("active", p.id === `sub-${secId}-${subId}`));
     apiCall({ action: "log_section", seccion: `${secId}:${subId}` }).catch(() => {});
+  }
+
+  function abrirStaffSub(subId, btnEl) {
+    const panel = document.getElementById("sec-staff_info_nativo");
+    if (!panel) return;
+    panel.querySelectorAll(".subnav-btn").forEach(b => b.classList.toggle("active", b === btnEl || b.dataset.sub === subId));
+    panel.querySelectorAll(".sub-panel").forEach(p => p.classList.toggle("active", p.id === "sub-" + subId));
+    apiCall({ action: "log_section", seccion: "staff_info:" + subId }).catch(() => {});
+    if (subId === "info_sotw" || subId === "info_roster") cargarSotwYStaff();
+    if (subId === "info_mgmt") {
+      const firstPill = panel.querySelector(".mgmt-pill-btn");
+      cargarManagementTab("examenes", firstPill);
+    }
   }
 
   function moverGlider(instant) {
@@ -864,119 +1086,163 @@ if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
   window.addEventListener("resize", () => moverGlider(true));
 
   // =========================================================================
-  // SOTW & STAFF ROSTER
+  // SOTW & TOP TICKETS (PODIOS EN PIRÁMIDE) + STAFF LIST AGRUPADA
   // =========================================================================
+  function construirPodioHTML(listaOrdenada, campoValor, unidad) {
+    const top3 = (listaOrdenada || []).slice(0, 3);
+    if (!top3.length) return `<div class="empty-state">Sin datos aún.</div>`;
+
+    const card = (st, pos) => {
+      if (!st) return "";
+      const medal = pos === 1 ? "🥇 TOP 1" : pos === 2 ? "🥈 TOP 2" : "🥉 TOP 3";
+      return `<div class="podium-card podium-${pos}">
+        <span class="podium-medal">${medal}</span>
+        <img class="podium-skin" src="${urlAvatarMC(st.nick, 64)}" data-mcnick="${esc(st.nick)}" alt="${esc(st.nick)}">
+        <strong style="display:block; font-size:0.9rem; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(st.nick)}</strong>
+        <span class="rank-tag ${getRankClass(st.rangoKey)}" style="margin:5px 0 4px; font-size:0.67rem;">${esc(st.rangoTexto || st.rangoKey)}</span>
+        <div style="font-family:'Outfit',sans-serif; font-weight:800; color:var(--accent-deep); font-size:0.98rem;">${fmtNum(st[campoValor])} ${esc(unidad)}</div>
+      </div>`;
+    };
+
+    return `
+      <div class="podium-row-top">${card(top3[0], 1)}</div>
+      ${top3.length > 1 ? `<div class="podium-row-bot">${card(top3[1], 2)}${top3[2] ? card(top3[2], 3) : ""}</div>` : ""}
+    `;
+  }
+
   async function cargarSotwYStaff() {
-    const pBox = document.getElementById("sotw-podium-box");
+    const pSotw = document.getElementById("sotw-podium-box");
+    const pTickets = document.getElementById("tickets-podium-box");
     const tBox = document.getElementById("sotw-table-box");
     const sBox = document.getElementById("staff-list-box");
-    if (!sBox) return;
-    sBox.innerHTML = `<div class="empty-state">⏳ Cargando equipo y métricas...</div>`;
+    if (!tBox || !sBox) return;
+
+    tBox.innerHTML = `<div class="empty-state">⏳ Cargando métricas...</div>`;
+    sBox.innerHTML = `<div class="empty-state">⏳ Cargando plantilla del equipo...</div>`;
+
     try {
       const data = await apiCall({ action: "get_sotw_completo" });
       if (!data.ok) throw new Error(data.error || "Error al cargar SOTW.");
       cachedSotw = data.sotw || [];
       cachedStaff = data.staffList || [];
 
-      const ranking = [...cachedSotw].sort((a, b) => (b.sotw || 0) - (a.sotw || 0));
-      const top3 = ranking.slice(0, 3);
-      if (top3.length) {
-        const order = [top3[1], top3[0], top3[2]].filter(Boolean);
-        pBox.innerHTML = `<div class="sotw-podium">${order.map(item => {
-          const pos = ranking.indexOf(item) + 1;
-          const medal = pos === 1 ? "🥇 #1" : pos === 2 ? "🥈 #2" : "🥉 #3";
-          return `<div class="podium-card podium-${pos}">
-            <span class="podium-medal">${medal}</span>
-            <img class="podium-skin" src="https://mc-heads.net/avatar/${encodeURIComponent(item.nick)}/64" alt="${esc(item.nick)}">
-            <strong>${esc(item.nick)}</strong><br>
-            <span class="rank-tag ${getRankClass(item.rangoKey)}" style="margin-top:5px;">${esc(item.rangoTexto)}</span>
-            <div style="margin-top:6px; font-weight:800; color:#0369A1;">${esc(item.sotw)} pts</div>
+      const porPuntos = [...cachedSotw].sort((a, b) => (Number(b.sotw) || 0) - (Number(a.sotw) || 0));
+      const porTickets = [...cachedSotw].sort((a, b) => (Number(b.tickets) || 0) - (Number(a.tickets) || 0));
+
+      if (pSotw) pSotw.innerHTML = construirPodioHTML(porPuntos, "sotw", "pts");
+      if (pTickets) pTickets.innerHTML = construirPodioHTML(porTickets, "tickets", "tickets");
+
+      tBox.innerHTML = porPuntos.length ? `<div class="table-wrap"><table class="rename-table">
+        <thead><tr><th>#</th><th>Staff</th><th>Rango</th><th>Tickets</th><th>Puntos SOTW</th></tr></thead>
+        <tbody>${porPuntos.map((r, i) => `<tr>
+          <td><strong>#${i + 1}</strong></td>
+          <td>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <img src="${urlAvatarMC(r.nick, 32)}" data-mcnick="${esc(r.nick)}" alt="${esc(r.nick)}" style="width:26px; height:26px; border-radius:6px; border:1px solid #E2E8F0;">
+              <strong style="color:var(--text-main);">${esc(r.nick)}</strong>
+            </div>
+          </td>
+          <td><span class="rank-tag ${getRankClass(r.rangoKey)}">${esc(r.rangoTexto || r.rangoKey)}</span></td>
+          <td>${fmtNum(r.tickets)}</td>
+          <td><strong style="color:var(--accent-deep); font-size:0.95rem;">${fmtNum(r.sotw)} pts</strong></td>
+        </tr>`).join("")}</tbody>
+      </table></div>` : `<div class="empty-state">Sin métricas registradas aún.</div>`;
+
+      // Staff List agrupada por jerarquía (conservando Founders si no vienen en Sheets)
+      const listaParaRoster = [...cachedStaff];
+      const tieneFounders = listaParaRoster.some(u => u.rangoKey === "FOUNDER");
+      if (!tieneFounders) {
+        listaParaRoster.unshift(
+          { nick: "bajo", rangoKey: "FOUNDER", rangoTexto: "Founder" },
+          { nick: "fresco", rangoKey: "FOUNDER", rangoTexto: "Founder" }
+        );
+      }
+
+      const orden = ["FOUNDER", "OPERADOR", "MANAGER", "SRADMIN", "ADMIN", "JRADMIN", "SRMOD", "MOD+", "MOD", "SOPORTE", "THELPER"];
+      let rosterHtml = "";
+      orden.forEach(rKey => {
+        const miembros = listaParaRoster.filter(u => String(u.rangoKey || "").toUpperCase() === rKey);
+        if (!miembros.length) return;
+        const cfg = getRankStyleConfig(rKey);
+        rosterHtml += `
+          <div style="margin-bottom:18px;">
+            <h4 style="color:var(--text-main); font-size:0.96rem; margin-bottom:8px;">${TITULOS_GRUPO_STAFF[rKey] || rKey} (${miembros.length})</h4>
+            <div class="staff-roster-grid">
+              ${miembros.map(m => `
+                <div class="staff-roster-card ${cfg.cls}" title="Clic para copiar nick">
+                  <span class="staff-rank-icon">${cfg.icon}</span>
+                  <img class="staff-roster-skin" src="https://mc-heads.net/body/${encodeURIComponent(m.nick)}/150" data-mcnick="${esc(m.nick)}" alt="${esc(m.nick)}">
+                  <span class="staff-roster-nick">${esc(m.nick)}</span>
+                  <span class="rank-tag ${getRankClass(rKey)}">${esc(m.rangoTexto || formatearRangoBonito(rKey))}</span>
+                  <span class="staff-role-sub">${cfg.sub}</span>
+                </div>`).join("")}
+            </div>
           </div>`;
-        }).join("")}</div>`;
-      } else {
-        pBox.innerHTML = `<div class="empty-state">Sin métricas de SOTW registradas aún.</div>`;
-      }
-
-      if (ranking.length) {
-        tBox.innerHTML = `<div class="table-wrap"><table class="rename-table">
-          <thead><tr><th>#</th><th>Nick</th><th>Rango</th><th>Tickets</th><th>Puntos SOTW</th></tr></thead>
-          <tbody>${ranking.map((r, i) => `<tr>
-            <td><strong>${i + 1}</strong></td>
-            <td><strong>${esc(r.nick)}</strong></td>
-            <td><span class="rank-tag ${getRankClass(r.rangoKey)}">${esc(r.rangoTexto)}</span></td>
-            <td>${esc(r.tickets)}</td>
-            <td><strong>${esc(r.sotw)}</strong></td>
-          </tr>`).join("")}</tbody>
-        </table></div>`;
-      } else {
-        tBox.innerHTML = "";
-      }
-
-      sBox.innerHTML = `<div class="staff-roster-grid">${cachedStaff.map(u => `
-        <div class="staff-roster-card" data-nick="${esc(u.nick)}">
-          <img class="staff-roster-skin" src="https://mc-heads.net/body/${encodeURIComponent(u.nick)}/128" alt="${esc(u.nick)}" onerror="this.onerror=null;this.src='https://minotar.net/helm/${encodeURIComponent(u.nick)}/64.png';">
-          <span class="staff-roster-nick">${esc(u.nick)}</span>
-          <span class="rank-tag ${getRankClass(u.rangoKey)}">${esc(u.rangoTexto)}</span>
-        </div>`).join("")}</div>`;
-
-      enhanceStaffList();
+      });
+      sBox.innerHTML = rosterHtml || `<div class="empty-state">No hay miembros registrados aún.</div>`;
     } catch (err) {
-      sBox.innerHTML = `<div class="empty-state" style="color:var(--danger);">${esc(err.message)}</div>`;
+      tBox.innerHTML = `<div class="empty-state" style="color:var(--danger);">${esc(err.message)}</div>`;
+      sBox.innerHTML = "";
     }
   }
 
-  function enhanceStaffList() {
-    const content = document.getElementById("dynamic-content");
-    if (!content) return;
-    const grids = content.querySelectorAll(".staff-roster-grid");
-    if (!grids.length) return;
-
-    if (!document.getElementById("founders-section")) {
-      const firstGrid = grids[0];
-      const foundersBlock = document.createElement("div");
-      foundersBlock.id = "founders-section";
-      foundersBlock.innerHTML = `
-        <h3 style="font-size:1rem; font-weight:800; color:#92400E; margin:14px 0 8px;">👑 Founders (2)</h3>
-        <div class="staff-roster-grid">
-          <div class="staff-roster-card card-founder" data-nick="bajo">
-            <img class="staff-roster-skin" src="https://mc-heads.net/body/bajo/128" alt="bajo" onerror="this.onerror=null;this.src='https://minotar.net/helm/bajo/64.png';">
-            <span class="staff-roster-nick">bajo</span>
-            <span class="rank-tag rank-founder">FOUNDER</span>
-          </div>
-          <div class="staff-roster-card card-founder" data-nick="fresco">
-            <img class="staff-roster-skin" src="https://mc-heads.net/body/fresco/128" alt="fresco" onerror="this.onerror=null;this.src='https://minotar.net/helm/fresco/64.png';">
-            <span class="staff-roster-nick">fresco</span>
-            <span class="rank-tag rank-founder">FOUNDER</span>
-          </div>
+  // =========================================================================
+  // EVALUACIONES (PRÁCTICA & EXAMEN_PROMOTE CON MEDIA EMBEBIDA)
+  // =========================================================================
+  function renderMediaPregunta(item) {
+    let html = "";
+    const imgs = Array.isArray(item.images) ? item.images : (item.image ? [item.image] : []);
+    if (imgs.length) {
+      html += `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin:10px 0 12px;">`;
+      imgs.forEach((raw, i) => {
+        const src = safeUrl(raw);
+        if (!src) return;
+        html += `<div style="background:#0F172A; border:1px solid var(--border-soft); border-radius:10px; overflow:hidden; text-align:center;">
+          <a href="${esc(src)}" target="_blank" rel="noopener" title="Abrir captura en tamaño completo">
+            <img src="${esc(src)}" alt="Evidencia ${i + 1}" loading="lazy" style="width:100%; max-height:300px; object-fit:contain; display:block; margin:0 auto;">
+          </a>
         </div>`;
-      firstGrid.parentElement.insertBefore(foundersBlock, firstGrid);
+      });
+      html += `</div>`;
     }
 
-    content.querySelectorAll(".staff-roster-card").forEach(card => {
-      if (card.dataset.enhanced) return;
-      card.dataset.enhanced = "1";
-      card.title = "Haz clic para copiar el nick";
-      const rankText = (card.querySelector(".rank-tag") || {}).textContent || "";
-      const cfg = getRankStyleConfig(rankText);
-      if (cfg.cls) card.classList.add(cfg.cls);
-      if (!card.querySelector(".staff-rank-icon")) card.insertAdjacentHTML("afterbegin", `<span class="staff-rank-icon">${cfg.icon}</span>`);
-      if (!card.querySelector(".staff-role-sub")) card.insertAdjacentHTML("beforeend", `<span class="staff-role-sub">${cfg.sub}</span>`);
-    });
+    const vid = safeUrl(item.video);
+    if (vid) {
+      const yt = vid.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      const medal = vid.match(/medal\.tv\/(?:games\/[^/]+\/)?clips\/([A-Za-z0-9_-]+)/);
+      if (yt && yt[1]) {
+        html += `<div style="position:relative; width:100%; padding-top:56.25%; border-radius:10px; overflow:hidden; background:#0F172A; border:1px solid var(--border-soft); margin:10px 0 12px;">
+          <iframe src="https://www.youtube.com/embed/${esc(yt[1])}?rel=0" title="Clip de revisión"
+                  style="position:absolute; inset:0; width:100%; height:100%; border:0;"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>`;
+      } else if (medal && medal[1]) {
+        html += `<div style="position:relative; width:100%; padding-top:56.25%; border-radius:10px; overflow:hidden; background:#0F172A; border:1px solid var(--border-soft); margin:10px 0 12px;">
+          <iframe src="https://medal.tv/clip/${esc(medal[1])}" title="Clip de Medal"
+                  style="position:absolute; inset:0; width:100%; height:100%; border:0;"
+                  allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        </div>`;
+      } else {
+        html += `<div style="margin:10px 0 12px;"><a href="${esc(vid)}" target="_blank" rel="noopener" class="btn-mini btn-mini-ok" style="display:inline-block; text-decoration:none;">▶️ Ver evidencia en video</a></div>`;
+      }
+    }
+    return html;
   }
 
-  // =========================================================================
-  // EVALUACIONES (PRÁCTICA Y EXAMEN_PROMOTE)
-  // =========================================================================
   async function abrirQuizTab(tipo, btnEl, nivelOverride) {
     const panel = document.getElementById("sec-evaluaciones_nativo");
     if (panel && btnEl) {
       panel.querySelectorAll(".subnav-btn").forEach(b => b.classList.remove("active"));
       btnEl.classList.add("active");
     }
+    const heading = document.getElementById("eval-heading");
+    if (heading) heading.textContent = tipo === "EXAMEN_PROMOTE" ? "Examen Oficial de Promote" : "Zona de Pruebas (Simulador Libre)";
+
     const ctrl = document.getElementById("quiz-controls");
     const area = document.getElementById("quiz-area");
     area.innerHTML = `<div class="empty-state">⏳ Cargando preguntas desde el servidor...</div>`;
     ctrl.innerHTML = "";
+
     try {
       const payload = { action: "get_quiz", tipo };
       if (nivelOverride) payload.nivel = nivelOverride;
@@ -984,16 +1250,22 @@ if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
       if (!data.ok) throw new Error(data.error || "Error al cargar quiz.");
 
       if (!data.habilitado) {
-        area.innerHTML = `<div class="empty-state">🔒 Tu Examen de Promote no está habilitado por Management en este momento.</div>`;
+        area.innerHTML = `<div class="info-card" style="background:#FFF8FA; border-color:#FECDD3; text-align:center; padding:28px 20px;">
+          <div style="font-size:2rem; margin-bottom:8px;">🔒</div>
+          <div class="card-title" style="color:#9F1239; justify-content:center;">Examen de Promote Bloqueado</div>
+          <p style="font-size:0.9rem; max-width:520px; margin:8px auto 14px;">Este examen oficial solo puede ser habilitado manualmente por <strong>hsAlex_</strong> / Management cuando seas candidato a ascenso.</p>
+          <button type="button" class="btn-mini btn-mini-ok" onclick="abrirQuizTab('EXAMEN_PROMOTE', null)">🔄 Comprobar si ya me lo habilitaron</button>
+        </div>`;
         return;
       }
 
       if (tipo === "PRACTICA" && data.puedeElegirNivel) {
         ctrl.innerHTML = `<div class="form-row">
-          <label style="font-size:0.84rem; font-weight:700;">Nivel a simular:</label>
+          <label style="font-size:0.85rem; font-weight:700;">Auditar nivel:</label>
           <select class="sotw-select" onchange="abrirQuizTab('PRACTICA', null, this.value)">
             ${["THELPER","SOPORTE","MOD","MOD+","SRMOD"].map(n => `<option value="${n}" ${data.nivelEvaluado === n ? "selected" : ""}>${formatearRangoBonito(n)}</option>`).join("")}
           </select>
+          <button type="button" class="btn-mini btn-mini-ok" onclick="abrirQuizTab('PRACTICA', null, '${esc(data.nivelEvaluado)}')">🔄 Mezclar y Reiniciar</button>
         </div>`;
       }
 
@@ -1003,31 +1275,38 @@ if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
         return;
       }
 
+      const numObj = activeQuiz.preguntas.filter(p => p.type !== "open").length;
+      const numAb = activeQuiz.preguntas.length - numObj;
+
       area.innerHTML = `
-        <div class="info-card highlight-cyan" style="margin-bottom:14px;">
-          <strong>${tipo === "EXAMEN_PROMOTE" ? "🎓 Examen Oficial: " : "📘 Simulador: "}${esc(data.tituloAscenso)}</strong>
-          <div style="font-size:0.83rem; color:var(--text-muted); margin-top:4px;">
-            ${activeQuiz.preguntas.length} preguntas &bull; Se califica en el servidor${tipo === "EXAMEN_PROMOTE" ? " (un solo envío)" : ""}.
+        <div class="info-card highlight-cyan" style="margin-bottom:16px;">
+          <strong>${tipo === "EXAMEN_PROMOTE" ? "🟢 Evaluación Oficial Habilitada: " : "📘 Simulador de Ascenso: "}${esc(data.tituloAscenso)}</strong>
+          <div style="font-size:0.84rem; color:var(--text-muted); margin-top:4px;">
+            ${numObj} preguntas calificables${numAb ? ` + ${numAb} abierta(s) para revisión manual` : ""} &bull; Se califica en el servidor${tipo === "EXAMEN_PROMOTE" ? " (1 solo intento)" : ""}.
           </div>
         </div>
         <div id="quiz-result-box"></div>
         <form id="quiz-form" onsubmit="enviarQuizUI(event)">
           ${activeQuiz.preguntas.map((p, idx) => `
-            <div class="quiz-card" id="qcard-${esc(p.id)}">
-              <div style="font-weight:700; margin-bottom:8px;">${idx + 1}. ${esc(p.q)}</div>
-              ${safeUrl(p.image) ? `<img src="${esc(safeUrl(p.image))}" style="max-width:100%; border-radius:8px; margin-bottom:8px;">` : ""}
-              ${(Array.isArray(p.images) ? p.images : []).map(im => safeUrl(im) ? `<img src="${esc(safeUrl(im))}" style="max-width:100%; border-radius:8px; margin:4px 0;">` : "").join("")}
-              ${safeUrl(p.video) ? `<div style="margin-bottom:8px;"><a href="${esc(safeUrl(p.video))}" target="_blank" rel="noopener">▶️ Ver evidencia en video</a></div>` : ""}
+            <div class="quiz-card ${p.type === "open" ? "q-open" : ""}" id="qcard-${esc(p.id)}">
+              <div style="font-weight:700; margin-bottom:8px; color:var(--text-main);">
+                ${idx + 1}. ${esc(p.q)}
+                ${p.type === "open" ? `<span class="role-badge r-ent" style="margin-left:6px; vertical-align:middle;">Respuesta abierta • Revisión manual</span>` : ""}
+              </div>
+              ${renderMediaPregunta(p)}
               ${p.type === "open"
-                ? `<textarea class="quiz-textarea" name="open_${esc(p.id)}" placeholder="Escribe tu respuesta detallada..."></textarea>`
+                ? `<textarea class="quiz-textarea" name="open_${esc(p.id)}" placeholder="Redacta aquí tu respuesta detallada..."></textarea>`
                 : (p.opts || []).map((opt, oi) => `
-                    <label class="quiz-opt">
+                    <label class="quiz-opt" id="qlbl-${esc(p.id)}-${oi}">
                       <input type="radio" name="mc_${esc(p.id)}" value="${oi}">
                       <span>${esc(opt)}</span>
                     </label>`).join("")}
               <div class="quiz-exp" id="qexp-${esc(p.id)}" style="display:none;"></div>
             </div>`).join("")}
-          <button type="submit" id="btn-submit-quiz" class="btn-primary">${tipo === "EXAMEN_PROMOTE" ? "Enviar Examen Oficial" : "Calificar Práctica"}</button>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:14px;">
+            <button type="submit" id="btn-submit-quiz" class="btn-primary">${tipo === "EXAMEN_PROMOTE" ? `📨 Enviar Examen Oficial (${esc(data.tituloAscenso)})` : "✅ Calificar Práctica"}</button>
+            ${tipo === "PRACTICA" ? `<button type="button" class="btn-mini btn-mini-ok" style="padding:10px 14px;" onclick="abrirQuizTab('PRACTICA', null, '${esc(data.nivelEvaluado)}')">🔄 Mezclar y Reiniciar</button>` : ""}
+          </div>
         </form>`;
     } catch (err) {
       area.innerHTML = `<div class="empty-state" style="color:var(--danger);">${esc(err.message)}</div>`;
@@ -1056,7 +1335,7 @@ if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
     });
 
     if (activeQuiz.tipo === "EXAMEN_PROMOTE") {
-      if (faltan > 0) { showToast(`Te faltan ${faltan} pregunta(s) por responder.`); return; }
+      if (faltan > 0) { showToast(`⚠️ Te faltan ${faltan} pregunta(s) por responder.`); return; }
       if (!confirm("¿Seguro que deseas enviar tu Examen Oficial? Solo tienes un intento.")) return;
     }
 
@@ -1075,7 +1354,7 @@ if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
       const resBox = document.getElementById("quiz-result-box");
       resBox.innerHTML = `<div class="info-card ${data.aprobado ? "highlight-cyan" : "highlight-danger"}" style="margin-bottom:16px;">
         <strong>${data.aprobado ? "✅ Base aprobada" : "⚠️ Base no aprobada"}: ${esc(data.aciertos)}/${esc(data.totalObjetivas)} (${esc(data.nota)}/10)</strong>
-        ${data.abiertasCount ? `<div style="font-size:0.84rem; margin-top:4px;">+ ${esc(data.abiertasCount)} pregunta(s) abierta(s) registradas para revisión de Management.</div>` : ""}
+        ${data.abiertasCount ? `<div style="font-size:0.84rem; margin-top:4px; color:var(--text-muted);">+ ${esc(data.abiertasCount)} pregunta(s) abierta(s) registradas para revisión manual de Management.</div>` : ""}
       </div>`;
 
       if (data.feedback) {
@@ -1083,10 +1362,20 @@ if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
           const fb = data.feedback[pid];
           const card = document.getElementById("qcard-" + pid);
           const exp = document.getElementById("qexp-" + pid);
-          if (card && fb.tipo === "mc") card.classList.add(fb.correcta ? "q-ok" : "q-bad");
+          if (fb.tipo === "mc") {
+            if (card) card.classList.add(fb.correcta ? "q-ok" : "q-bad");
+            const lblRight = document.getElementById(`qlbl-${pid}-${fb.ans}`);
+            if (lblRight) lblRight.classList.add("lbl-ok");
+            if (!fb.correcta && respuestas[pid] !== undefined) {
+              const lblWrong = document.getElementById(`qlbl-${pid}-${respuestas[pid]}`);
+              if (lblWrong) lblWrong.classList.add("lbl-bad");
+            }
+          }
           if (exp && (fb.exp || fb.tipo === "mc")) {
             exp.style.display = "block";
-            exp.innerHTML = (fb.tipo === "mc" ? `<strong>${fb.correcta ? "Correcto" : "Incorrecto"}</strong>${fb.exp ? " — " : ""}` : "<strong>Nota:</strong> ") + esc(fb.exp || "");
+            exp.innerHTML = (fb.tipo === "mc"
+              ? `<strong>${fb.correcta ? "✔ Correcto" : "✘ Incorrecto"}</strong>${fb.exp ? " — " : ""}`
+              : "<strong>📝 Revisión manual:</strong> ") + esc(fb.exp || "");
           }
         });
       } else {
@@ -1097,20 +1386,20 @@ if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
       showToast(err.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = activeQuiz.tipo === "EXAMEN_PROMOTE" ? "Enviar Examen Oficial" : "Calificar Práctica";
+      btn.textContent = activeQuiz.tipo === "EXAMEN_PROMOTE" ? `📨 Enviar Examen Oficial (${activeQuiz.tituloAscenso})` : "✅ Calificar Práctica";
     }
   }
 
   // =========================================================================
-  // PANEL MANAGEMENT
+  // PANEL MANAGEMENT (CON REVISIÓN DE EXÁMENES + STAFF + SOTW + LOGS + MANT.)
   // =========================================================================
   async function cargarManagementTab(tab, btnEl) {
-    const panel = document.getElementById("sec-management_nativo");
-    if (panel && btnEl) {
-      panel.querySelectorAll(".subnav-btn").forEach(b => b.classList.remove("active"));
-      btnEl.classList.add("active");
+    const pills = document.getElementById("mgmt-pills");
+    if (pills) {
+      pills.querySelectorAll(".mgmt-pill-btn").forEach(b => b.classList.toggle("active", b === btnEl || b.dataset.mtab === tab));
     }
     const area = document.getElementById("mgmt-area");
+    if (!area) return;
     area.innerHTML = `<div class="empty-state">⏳ Cargando...</div>`;
 
     try {
@@ -1120,43 +1409,42 @@ if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
           apiCall({ action: "get_sotw_completo" })
         ]);
         cachedStaff = stData.staffList || [];
-        const exs = exData.examenes || [];
+        cachedExamenes = exData.examenes || [];
 
         area.innerHTML = `
-          <h3 style="margin-bottom:8px;">Habilitar / Bloquear Examen de Promote</h3>
-          <div class="table-wrap"><table class="rename-table">
-            <thead><tr><th>Nick</th><th>Rango</th><th>Examen</th><th>Acción</th></tr></thead>
-            <tbody>${cachedStaff.map(u => `<tr>
-              <td><strong>${esc(u.nick)}</strong></td>
-              <td><span class="rank-tag ${getRankClass(u.rangoKey)}">${esc(u.rangoTexto)}</span></td>
-              <td>${u.examenHabilitado ? "✅ SI" : "🔒 NO"}</td>
-              <td><button type="button" class="btn-mini ${u.examenHabilitado ? "btn-mini-del" : "btn-mini-ok"}" onclick="toggleExamenUI('${esc(u.nick)}','${u.examenHabilitado ? "NO" : "SI"}')">${u.examenHabilitado ? "Bloquear" : "Habilitar"}</button></td>
-            </tr>`).join("")}</tbody>
-          </table></div>
-          <h3 style="margin:22px 0 8px;">Envíos Registrados (${exs.length})</h3>
-          <div class="table-wrap"><table class="rename-table">
-            <thead><tr><th>Fecha</th><th>Nick</th><th>Tipo</th><th>Puntaje</th><th>Estado</th><th>Acción</th></tr></thead>
-            <tbody>${exs.length ? exs.map(ex => {
-              let abiertasHtml = "";
-              if (ex.respuestasAbiertas) {
-                try {
-                  const arr = JSON.parse(ex.respuestasAbiertas);
-                  if (Array.isArray(arr) && arr.length) {
-                    abiertasHtml = `<details style="margin-top:6px;"><summary style="cursor:pointer;font-size:0.78rem;color:var(--accent-deep);">Ver ${arr.length} abierta(s)</summary>` +
-                      arr.map(a => `<div style="margin-top:4px;font-size:0.8rem;"><strong>${esc(a.pregunta)}</strong><br>${esc(a.respuesta)}</div>`).join("") + `</details>`;
-                  }
-                } catch (_) {}
-              }
-              return `<tr>
-                <td style="white-space:nowrap;">${esc(ex.fecha)}</td>
-                <td><strong>${esc(ex.nick)}</strong><br><span style="font-size:0.75rem;">${esc(ex.rango)}</span></td>
-                <td>${esc(ex.tipo)}</td>
-                <td>${esc(ex.puntaje)}${abiertasHtml}</td>
-                <td>${ex.revisado ? "✅ REVISADO" : "⏳ PENDIENTE"}</td>
-                <td>${ex.revisado ? "-" : `<button type="button" class="btn-mini btn-mini-ok" onclick="marcarRevisadoUI('${esc(ex.id)}','${esc(ex.nick)}')">Marcar revisado</button>`}</td>
-              </tr>`;
-            }).join("") : `<tr><td colspan="6" style="text-align:center;">Sin envíos aún.</td></tr>`}</tbody>
-          </table></div>`;
+          <div class="info-card" style="background:#FAF8FF; border-color:#DDD6FE; margin-bottom:16px;">
+            <div class="card-title" style="color:#6B21A8;">🎓 Habilitar / Bloquear Examen de Promote</div>
+            <p style="font-size:0.84rem; margin-bottom:10px;">Al enviar el examen oficial se bloquea automáticamente.</p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              ${cachedStaff.map(u => `
+                <div style="background:#FFFFFF; border:1px solid ${u.examenHabilitado ? "#22C55E" : "#E2E8F0"}; border-radius:10px; padding:7px 11px; display:flex; align-items:center; gap:8px; font-size:0.83rem;">
+                  <strong>${esc(u.nick)}</strong>
+                  <span style="font-size:0.73rem; color:var(--text-muted);">(${esc(u.rangoTexto)})</span>
+                  <button type="button" class="btn-mini ${u.examenHabilitado ? "btn-mini-del" : "btn-mini-ok"}"
+                          data-nick="${esc(u.nick)}" data-estado="${u.examenHabilitado ? "NO" : "SI"}"
+                          onclick="toggleExamenUI(this.dataset.nick, this.dataset.estado)">
+                    ${u.examenHabilitado ? "🔒 Bloquear" : "🔓 Habilitar"}
+                  </button>
+                </div>`).join("")}
+            </div>
+          </div>
+
+          <div class="info-card" style="background:#FFFFFF;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+              <div class="card-title" style="color:var(--accent-deep); margin:0;">📝 Revisión de Exámenes Contestados (${cachedExamenes.length})</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <input id="filtro-ex-nick" class="input-inline" placeholder="Filtrar por nick..." oninput="renderExamenesFiltrados()">
+                <select id="filtro-ex-tipo" class="sotw-select" onchange="renderExamenesFiltrados()">
+                  <option value="ALL">Todos los envíos</option>
+                  <option value="EXAMEN_PROMOTE">Solo Examen Oficial</option>
+                  <option value="PRACTICA">Solo Práctica</option>
+                </select>
+                <button type="button" class="btn-mini btn-mini-ok" onclick="cargarManagementTab('examenes')">🔄 Actualizar</button>
+              </div>
+            </div>
+            <div id="lista-revision-ex" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>`;
+        renderExamenesFiltrados();
       }
 
       if (tab === "staff") {
@@ -1164,8 +1452,8 @@ if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
         cachedStaff = data.staffList || [];
         area.innerHTML = `
           <div class="info-card highlight-cyan" style="margin-bottom:16px;">
-            <strong style="display:block; margin-bottom:8px;">Registrar o Actualizar Staff (Lista Blanca Google)</strong>
-            <div class="form-row">
+            <div class="card-title">➕ Registrar o Actualizar Staff (Lista Blanca Google)</div>
+            <div class="form-row" style="margin-bottom:0;">
               <input id="st-nick" class="input-inline" placeholder="Nick Minecraft" style="min-width:150px;">
               <select id="st-rango" class="sotw-select">${RANGOS_LIST.map(r => `<option value="${r}">${formatearRangoBonito(r)}</option>`).join("")}</select>
               <input id="st-gmail" class="input-inline" type="email" placeholder="correo@gmail.com" style="min-width:220px;">
@@ -1175,13 +1463,13 @@ if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
           <div class="table-wrap"><table class="rename-table">
             <thead><tr><th>Nick</th><th>Rango</th><th>Gmail autorizado</th><th>Último ingreso</th><th>Acciones</th></tr></thead>
             <tbody>${cachedStaff.map(u => `<tr>
-              <td><strong>${esc(u.nick)}</strong></td>
+              <td><strong style="color:var(--text-main);">${esc(u.nick)}</strong></td>
               <td><span class="rank-tag ${getRankClass(u.rangoKey)}">${esc(u.rangoTexto)}</span></td>
               <td style="font-family:'JetBrains Mono',monospace; font-size:0.8rem;">${esc(u.gmail || "— sin asignar —")}</td>
               <td style="white-space:nowrap; font-size:0.8rem;">${esc(u.ultimoIngreso || "Nunca")}</td>
               <td style="white-space:nowrap;">
-                <button type="button" class="btn-mini btn-mini-ok" onclick="editarGmailPrompt('${esc(u.nick)}','${esc(u.gmail || "")}')">Gmail</button>
-                <button type="button" class="btn-mini btn-mini-del" onclick="eliminarStaffUI('${esc(u.nick)}')">Baja</button>
+                <button type="button" class="btn-mini btn-mini-ok" data-nick="${esc(u.nick)}" data-gmail="${esc(u.gmail || "")}" onclick="editarGmailPrompt(this.dataset.nick, this.dataset.gmail)">Gmail</button>
+                <button type="button" class="btn-mini btn-mini-del" ${confirmBajaNick === u.nick ? 'style="background:#9F1239;color:#FFF;"' : ""} data-nick="${esc(u.nick)}" onclick="bajaStaffUI(this.dataset.nick, 'staff')">${confirmBajaNick === u.nick ? "¿Seguro?" : "Baja"}</button>
               </td>
             </tr>`).join("")}</tbody>
           </table></div>`;
@@ -1189,17 +1477,20 @@ if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
 
       if (tab === "sotw_edit") {
         const data = await apiCall({ action: "get_sotw_completo" });
-        cachedSotw = data.sotw || [];
+        cachedSotw = (data.sotw || []).sort((a, b) => (NIVEL_RANGO[a.rangoKey] || 99) - (NIVEL_RANGO[b.rangoKey] || 99));
         area.innerHTML = `
           <div class="form-row" style="justify-content:space-between;">
-            <span style="font-size:0.88rem; color:var(--text-muted);">Edita las métricas y guarda para recalcular las fórmulas en Sheets.</span>
-            <button type="button" class="btn-primary" onclick="guardarMetricasSotwUI()">Guardar Métricas SOTW</button>
+            <span style="font-size:0.88rem; color:var(--text-muted);">Edita las métricas y guarda para recalcular fórmulas en Sheets.</span>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn-mini btn-mini-ok" onclick="cargarManagementTab('sotw_edit')">🔄 Recargar</button>
+              <button type="button" class="btn-primary" style="padding:8px 16px; font-size:0.85rem;" onclick="guardarMetricasSotwUI()">☁️ Guardar y Recalcular</button>
+            </div>
           </div>
-          <div class="table-wrap"><table class="rename-table">
-            <thead><tr><th>Nick</th><th>Rango</th><th>Tickets</th><th>Mutes</th><th>Bans</th><th>RB</th><th>Aisl.</th><th>Rev.</th><th>Rep.S</th><th>Strikes</th><th>Warns</th><th>SOTW</th></tr></thead>
+          <div class="table-wrap"><table class="rename-table" style="font-size:0.81rem;">
+            <thead><tr><th>Rango</th><th>Nick</th><th>Tickets</th><th>Mutes</th><th>Bans</th><th>RB</th><th>Aisl.</th><th>Rev.</th><th>Rep.S</th><th>Strikes</th><th>Warns</th><th>Pts Base</th><th>SOTW</th></tr></thead>
             <tbody>${cachedSotw.map(r => `<tr class="sotw-row-edit" data-nick="${esc(r.nick)}">
-              <td><strong>${esc(r.nick)}</strong></td>
-              <td><select class="sotw-select fld-rango">${RANGOS_LIST.map(rk => `<option value="${rk}" ${r.rangoKey === rk ? "selected" : ""}>${formatearRangoBonito(rk)}</option>`).join("")}</select></td>
+              <td><select class="sotw-select fld-rango" style="padding:4px 6px; font-size:0.77rem;">${RANGOS_LIST.map(rk => `<option value="${rk}" ${r.rangoKey === rk ? "selected" : ""}>${formatearRangoBonito(rk)}</option>`).join("")}</select></td>
+              <td><strong style="color:var(--text-main);">${esc(r.nick)}</strong></td>
               <td><input class="sotw-input fld-tickets" type="number" min="0" value="${esc(r.tickets || 0)}"></td>
               <td><input class="sotw-input fld-mutes" type="number" min="0" value="${esc(r.mutes || 0)}"></td>
               <td><input class="sotw-input fld-baneos" type="number" min="0" value="${esc(r.baneos || 0)}"></td>
@@ -1209,13 +1500,22 @@ if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
               <td><input class="sotw-input fld-staffReport" type="number" min="0" value="${esc(r.staffReport || 0)}"></td>
               <td><input class="sotw-input fld-strikes" type="number" min="0" value="${esc(r.strikes || 0)}"></td>
               <td><input class="sotw-input fld-warns" type="number" min="0" value="${esc(r.warns || 0)}"></td>
-              <td><strong>${esc(r.sotw || 0)}</strong></td>
+              <td style="color:#059669; font-weight:700;">${fmtNum(r.puntosBase)}</td>
+              <td><strong style="color:var(--accent-deep);">${fmtNum(r.sotw)}</strong></td>
             </tr>`).join("")}</tbody>
           </table></div>`;
       }
 
       if (tab === "logs") {
-        await cargarLogsUI();
+        const data = await apiCall({ action: "get_logs", limite: 200 });
+        cachedLogs = data.logs || [];
+        area.innerHTML = `
+          <div class="form-row" style="justify-content:space-between;">
+            <input id="log-filter" class="input-inline" placeholder="Filtrar por nick, correo o acción..." oninput="filtrarLogsUI(this.value)" style="min-width:260px;">
+            <button type="button" class="btn-mini btn-mini-ok" onclick="cargarManagementTab('logs')">🔄 Actualizar</button>
+          </div>
+          <div id="logs-table-wrap"></div>`;
+        filtrarLogsUI("");
       }
 
       if (tab === "sistema") {
@@ -1231,6 +1531,63 @@ if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
     } catch (err) {
       area.innerHTML = `<div class="empty-state" style="color:var(--danger);">${esc(err.message)}</div>`;
     }
+  }
+
+  function renderExamenesFiltrados() {
+    const cont = document.getElementById("lista-revision-ex");
+    if (!cont) return;
+    const fNick = (document.getElementById("filtro-ex-nick")?.value || "").trim().toLowerCase();
+    const fTipo = document.getElementById("filtro-ex-tipo")?.value || "ALL";
+
+    const list = cachedExamenes.filter(ex => {
+      const okNick = !fNick || String(ex.nick || "").toLowerCase().includes(fNick);
+      const okTipo = fTipo === "ALL" || String(ex.tipo || "").toUpperCase() === fTipo;
+      return okNick && okTipo;
+    });
+
+    if (!list.length) {
+      cont.innerHTML = `<div class="empty-state">No hay envíos coincidentes.</div>`;
+      return;
+    }
+
+    cont.innerHTML = list.map((ex, idx) => {
+      let abiertas = [];
+      if (ex.respuestasAbiertas) {
+        try {
+          const parsed = JSON.parse(ex.respuestasAbiertas);
+          if (Array.isArray(parsed)) abiertas = parsed;
+        } catch (_) {}
+      }
+      const esOficial = String(ex.tipo || "").toUpperCase() === "EXAMEN_PROMOTE";
+      return `<details class="info-card" style="padding:12px 14px; background:#FFFFFF; border-left:4px solid ${ex.revisado ? "#10B981" : "#8B5CF6"};" ${idx === 0 && esOficial ? "open" : ""}>
+        <summary style="cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <img src="${urlAvatarMC(ex.nick, 32)}" data-mcnick="${esc(ex.nick)}" alt="${esc(ex.nick)}" style="width:24px; height:24px; border-radius:6px;">
+            <strong style="font-size:0.9rem; color:var(--text-main);">${esc(ex.nick)}</strong>
+            <span class="rank-tag ${getRankClass(ex.rango)}" style="font-size:0.68rem;">${esc(ex.rango)}</span>
+            <span class="role-badge ${esOficial ? "r-mgmt" : "r-low"}" style="margin:0;">${esOficial ? "🎓 Oficial" : "🧪 Práctica"}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong style="font-size:0.83rem; color:var(--accent-deep);">${esc(ex.puntaje)}</strong>
+            <span style="font-size:0.74rem; padding:2px 8px; border-radius:999px; font-weight:700; background:${ex.revisado ? "#DCFCE7" : "#FEF3C7"}; color:${ex.revisado ? "#166534" : "#92400E"};">
+              ${ex.revisado ? "✔ Revisado" : "⏳ Pendiente"}
+            </span>
+          </div>
+        </summary>
+        <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border-soft);">
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">📅 ${esc(ex.fecha)}${ex.nivelEvaluado ? ` &bull; ${esc(ex.nivelEvaluado)}` : ""}</div>
+          ${abiertas.length ? abiertas.map((a, i) => `
+            <div style="background:#FAF8FF; border:1px solid #DDD6FE; border-radius:8px; padding:10px 12px; margin-bottom:8px;">
+              <div style="font-size:0.82rem; font-weight:700; color:var(--text-main); margin-bottom:4px;">${i + 1}. ${esc(a.pregunta)}</div>
+              <div style="font-size:0.84rem; color:#334155; white-space:pre-wrap; background:#FFF; border:1px solid #E2E8F0; border-radius:6px; padding:8px 10px;">${esc(a.respuesta)}</div>
+            </div>`).join("") : `<div style="font-size:0.8rem; color:var(--text-muted);">Sin preguntas abiertas en este envío.</div>`}
+          <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+            ${!ex.revisado ? `<button type="button" class="btn-mini btn-mini-ok" data-id="${esc(ex.id)}" data-nick="${esc(ex.nick)}" onclick="marcarRevisadoUI(this.dataset.id, this.dataset.nick)">✔ Marcar Revisado</button>` : ""}
+            <button type="button" class="btn-mini" style="background:#EEF2FF; color:#4338CA;" data-nick="${esc(ex.nick)}" onclick="toggleExamenUI(this.dataset.nick, 'SI')">🔓 Habilitar Examen</button>
+          </div>
+        </div>
+      </details>`;
+    }).join("");
   }
 
   async function toggleExamenUI(nick, estado) {
@@ -1275,13 +1632,21 @@ if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
     } catch (err) { showToast(err.message); }
   }
 
-  async function eliminarStaffUI(nick) {
-    if (!confirm(`¿Seguro que deseas dar de baja a ${nick}?`)) return;
+  async function bajaStaffUI(nick, returnTab) {
+    if (confirmBajaNick !== nick) {
+      confirmBajaNick = nick;
+      cargarManagementTab(returnTab);
+      setTimeout(() => {
+        if (confirmBajaNick === nick) { confirmBajaNick = null; }
+      }, 4500);
+      return;
+    }
+    confirmBajaNick = null;
     try {
       const data = await apiCall({ action: "update_staff", sub: "delete", nick });
       if (!data.ok) throw new Error(data.error);
       showToast(data.message);
-      cargarManagementTab("staff");
+      cargarManagementTab(returnTab);
     } catch (err) { showToast(err.message); }
   }
 
@@ -1305,19 +1670,6 @@ if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
       showToast(data.message);
       cargarManagementTab("sotw_edit");
     } catch (err) { showToast(err.message); }
-  }
-
-  async function cargarLogsUI() {
-    const area = document.getElementById("mgmt-area");
-    const data = await apiCall({ action: "get_logs", limite: 200 });
-    cachedLogs = data.logs || [];
-    area.innerHTML = `
-      <div class="form-row" style="justify-content:space-between;">
-        <input id="log-filter" class="input-inline" placeholder="Filtrar por nick, correo o acción..." oninput="filtrarLogsUI(this.value)" style="min-width:260px;">
-        <button type="button" class="btn-mini btn-mini-ok" onclick="cargarLogsUI()">↻ Actualizar</button>
-      </div>
-      <div id="logs-table-wrap"></div>`;
-    filtrarLogsUI("");
   }
 
   function filtrarLogsUI(filtro) {
@@ -1389,9 +1741,7 @@ if (data && data.mantenimiento && !data.ok && !payload._allowMant) {
   window.addEventListener("DOMContentLoaded", async () => {
     initGoogleButton();
     if (sessionStorage.getItem(SESSION_KEY)) {
-      try {
-        await cargarPortal();
-      } catch (_) {}
+      try { await cargarPortal(); } catch (_) {}
     }
   });
 </script>
