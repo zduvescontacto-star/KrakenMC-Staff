@@ -292,126 +292,6 @@
     font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1.02rem;
     color: var(--text-main); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
   }
-  .danger-txt { color: #BE123C !important; }
-
-  .leader-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-  .leader-header img {
-    width: 56px; height: 56px; border-radius: 12px; border: 2px solid #BAE6FD;
-    background: #FFFFFF; box-shadow: 0 4px 12px rgba(3,105,161,0.12); flex-shrink: 0;
-  }
-
-  .quote-box {
-    margin-top: 12px; padding: 12px 15px; border-radius: 10px;
-    background: linear-gradient(135deg, #F0F9FF 0%, #ECFEFF 100%);
-    border-left: 4px solid var(--accent-main); font-size: 0.88rem; color: var(--text-main); line-height: 1.55;
-  }
-
-  .alert-strip {
-    background: #FFF1F2; border: 1px solid #FECDD3; border-left: 4px solid #E11D48;
-    color: #881337; padding: 12px 16px; border-radius: 10px;
-    font-size: 0.88rem; line-height: 1.55; margin: 14px 0;
-  }
-  .alert-strip strong { color: #881337; }
-
-  .cmd-code {
-    display: inline-block; background: #E0F2FE; color: #0C4A6E;
-    border: 1px solid #BAE6FD; padding: 2px 7px; border-radius: 6px;
-    font-family: 'JetBrains Mono', monospace; font-size: 0.79rem; font-weight: 600;
-    margin: 2px 0; word-break: break-word;
-  }
-
-  /* ===== BADGES DE ROLES DISCORD ===== */
-  .role-badge {
-    display: inline-block; padding: 3px 10px; border-radius: 999px;
-    font-size: 0.75rem; font-weight: 700; margin-bottom: 6px; letter-spacing: 0.2px;
-  }
-  .r-low  { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
-  .r-med  { background: #FEF9C3; color: #854D0E; border: 1px solid #FDE047; }
-  .r-high { background: #FFEDD5; color: #9A3412; border: 1px solid #FDBA74; }
-  .r-head { background: #FFE4E6; color: #9F1239; border: 1px solid #FDA4AF; }
-  .r-mgmt { background: #F3E8FF; color: #6B21A8; border: 1px solid #D8B4FE; }
-  .r-ent  { background: #E0E7FF; color: #3730A3; border: 1px solid #A5B4FC; }
-
-  /* ===== ACORDEONES DE PROCEDIMIENTOS Y FAQ ===== */
-  .proc-card, .faq-item {
-    background: #FFFFFF; border: 1px solid var(--border-soft); border-radius: 12px;
-    margin-bottom: 11px; overflow: hidden; transition: border-color 0.2s, box-shadow 0.2s;
-  }
-  .proc-card:hover, .faq-item:hover { border-color: rgba(74,144,226,0.42); }
-  .proc-card[open], .faq-item[open] {
-    border-color: rgba(74,144,226,0.48); box-shadow: 0 6px 18px rgba(74,144,226,0.09);
-  }
-  .proc-card summary, .faq-item summary {
-    cursor: pointer; list-style: none; padding: 14px 18px;
-    font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.98rem;
-    color: var(--text-main); display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    background: #F8FAFC; transition: background 0.18s;
-  }
-  .proc-card summary::-webkit-details-marker, .faq-item summary::-webkit-details-marker { display: none; }
-  .proc-card summary:hover, .faq-item summary:hover { background: #F0F9FF; }
-  .proc-card summary::after, .faq-item summary::after {
-    content: "+"; font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; font-weight: 700;
-    color: var(--accent-deep); width: 24px; height: 24px; border-radius: 6px;
-    background: #E0F2FE; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-  }
-  .proc-card[open] summary::after, .faq-item[open] summary::after { content: "−"; background: #CCFBF1; color: #0F766E; }
-  .proc-body, .faq-ans {
-    padding: 15px 18px 17px; border-top: 1px solid var(--border-soft);
-    font-size: 0.9rem; color: var(--text-muted); line-height: 1.65;
-  }
-  .proc-body p, .faq-ans p { margin-bottom: 10px; font-size: 0.9rem; }
-  .proc-body p:last-child, .faq-ans p:last-child { margin-bottom: 0; }
-  .proc-body ol, .proc-body ul, .faq-ans ol, .faq-ans ul { padding-left: 20px; margin: 6px 0 10px; }
-  .proc-body li, .faq-ans li { margin-bottom: 5px; }
-
-  /* ===== TARJETAS DE SANCIONES (MUTES / BANEOS) ===== */
-  .sanction-row-card {
-    background: #FFFFFF; border: 1px solid var(--border-soft); border-left: 5px solid var(--accent-main);
-    border-radius: 14px; padding: 18px 20px; margin-bottom: 14px;
-    display: grid; grid-template-columns: 1fr 1.18fr; gap: 22px; align-items: start;
-    box-shadow: 0 3px 12px rgba(15,23,42,0.03);
-  }
-  .sanction-row-card.ban-mode {
-    border-color: #E9D5FF; border-left: 5px solid #881337;
-    background: linear-gradient(180deg, #FFF9FB 0%, #FAF8FF 100%);
-  }
-  @media (max-width: 760px) { .sanction-row-card { grid-template-columns: 1fr; gap: 14px; } }
-
-  .sanction-left h3 {
-    font-family: 'Outfit', sans-serif; font-size: 1.08rem; font-weight: 700;
-    color: var(--text-main); margin-bottom: 10px;
-  }
-  .tier-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
-  .tier-list li {
-    font-size: 0.85rem; display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
-    padding: 5px 10px; background: #F8FAFC; border-radius: 8px; border: 1px solid #E2E8F0;
-    color: var(--text-muted);
-  }
-  .t-mute, .t-ban, .t-ipban, .t-reset {
-    display: inline-block; padding: 2px 8px; border-radius: 6px;
-    font-size: 0.76rem; font-weight: 700; font-family: 'JetBrains Mono', monospace;
-  }
-  .t-mute  { background: #E0F2FE; color: #0369A1; border: 1px solid #BAE6FD; }
-  .t-ban   { background: #FCE7F3; color: #9D174D; border: 1px solid #FBCFE8; }
-  .t-ipban { background: #FFE4E6; color: #9F1239; border: 1px solid #FDA4AF; }
-  .t-reset { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
-  .t-time  { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #0F172A; font-size: 0.82rem; }
-  .t-ord   { color: #64748B; font-size: 0.79rem; }
-
-  .sanction-right { border-left: 1px dashed #CBD5E1; padding-left: 18px; }
-  @media (max-width: 760px) { .sanction-right { border-left: none; border-top: 1px dashed #CBD5E1; padding-left: 0; padding-top: 12px; } }
-  .sanction-right-title {
-    font-family: 'Outfit', sans-serif; font-size: 0.78rem; font-weight: 800;
-    text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent-deep); margin-bottom: 8px;
-  }
-  .sanction-row-card.ban-mode .sanction-right-title { color: #881337; }
-  .sanction-right p { font-size: 0.88rem; margin-bottom: 8px; line-height: 1.55; }
-  .ej-chip {
-    display: block; background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 3px solid var(--accent-sec);
-    padding: 6px 10px; border-radius: 7px; font-size: 0.82rem; color: var(--text-main);
-    margin-top: 6px; line-height: 1.45;
-  }
-  .sanction-row-card.ban-mode .ej-chip { background: #FFFFFF; border-left-color: #C084FC; }
 
   /* ===== BOTONES E INPUTS ===== */
   .btn-primary {
@@ -424,9 +304,9 @@
   .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
   .btn-danger { background: linear-gradient(135deg, #F43F5E 0%, #E11D48 100%); }
   .btn-mini { padding: 6px 12px; border-radius: 8px; border: none; font-size: 0.79rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
-  .btn-mini:hover { filter: brightness(0.96); }
+  .btn-mini:hover:not(:disabled) { filter: brightness(0.96); }
+  .btn-mini:disabled { opacity: 0.65; cursor: wait !important; }
   .btn-mini-ok { background: #E0F2FE; color: #0369A1; }
-  .btn-mini-warn { background: #FEF3C7; color: #92400E; }
   .btn-mini-del { background: #FFE4E6; color: #BE123C; }
 
   .input-inline, .sotw-input, .sotw-select {
@@ -448,7 +328,7 @@
   .rename-table td { padding: 10px 11px; border-bottom: 1px solid var(--border-soft); color: var(--text-muted); vertical-align: middle; }
   .rename-table tr:hover td { background: var(--bg-input); }
 
-  /* ===== PODIOS SOTW & TOP TICKETS (PIRÁMIDE) ===== */
+  /* ===== PODIOS SOTW & TOP TICKETS ===== */
   .sotw-podium { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 8px 0 12px; }
   .podium-row-top { display: flex; justify-content: center; width: 100%; }
   .podium-row-bot { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; width: 100%; }
@@ -686,9 +566,6 @@
 </div>
 
 <script>
-  // =========================================================================
-  // CONFIGURACIÓN
-  // =========================================================================
   const GOOGLE_CLIENT_ID = "764772972381-6h886d99eiqlvmpmt1c614mdlhiof7oj.apps.googleusercontent.com";
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwwIFcI6ba4WENcZ9wQgubiwJFjUn323EnF2eAYpAr9fXycIMGltF8GCrmDA_qZDVcWMg/exec";
 
@@ -714,9 +591,6 @@
   let activeQuiz = null;
   let confirmBajaNick = null;
 
-  // =========================================================================
-  // UTILIDADES
-  // =========================================================================
   function esc(str) {
     return String(str ?? "")
       .replace(/&/g, "&amp;")
@@ -771,7 +645,7 @@
     if (isHtml) toast.innerHTML = text;
     else toast.textContent = text;
     document.body.appendChild(toast);
-    setTimeout(() => toast.remove(), 2200);
+    setTimeout(() => toast.remove(), 2400);
   }
 
   function lanzarBurbujas() {
@@ -849,7 +723,6 @@
     document.getElementById("mant-overlay").style.display = "none";
   }
 
-  // Fallback global para skins / avatares MC sin romper comillas
   document.addEventListener("error", e => {
     const img = e.target;
     if (img && img.tagName === "IMG" && img.dataset.mcnick && !img.dataset.fellback) {
@@ -858,9 +731,6 @@
     }
   }, true);
 
-  // =========================================================================
-  // COMUNICACIÓN CON APPS SCRIPT
-  // =========================================================================
   async function apiCall(payload) {
     const token = sessionStorage.getItem(SESSION_KEY) || "";
     const res = await fetch(SCRIPT_URL, {
@@ -890,9 +760,6 @@
     return data;
   }
 
-  // =========================================================================
-  // GOOGLE SIGN-IN Y SESIÓN
-  // =========================================================================
   function initGoogleButton() {
     const container = document.getElementById("google-btn-container");
     if (!container) return;
@@ -994,16 +861,13 @@
     }
   }
 
-  // =========================================================================
-  // RENDERIZADO DE PESTAÑAS (ORDEN Y ESTILO ORIGINAL)
-  // =========================================================================
   function renderizarPortal(secciones) {
     const nav = document.getElementById("dynamic-nav");
     const content = document.getElementById("dynamic-content");
     nav.innerHTML = `<div class="nav-glider"></div>`;
     content.innerHTML = "";
 
-    const tieneMgmt = Boolean(currentUser.esCupula || currentUser.puedeGestionarExamenes);
+    const tieneMgmt = Boolean(currentUser.esCupula);
 
     const tabEvaluaciones = {
       id: "evaluaciones_nativo",
@@ -1057,12 +921,10 @@
           <h2>Panel Management</h2>
           <div class="mgmt-pills" id="mgmt-pills">
             <button type="button" class="mgmt-pill-btn active" data-mtab="examenes" onclick="cargarManagementTab('examenes', this)">🎓 Exámenes</button>
-            ${currentUser.esCupula ? `
-              <button type="button" class="mgmt-pill-btn" data-mtab="staff" onclick="cargarManagementTab('staff', this)">👥 Staff &amp; Gmails</button>
-              <button type="button" class="mgmt-pill-btn" data-mtab="sotw_edit" onclick="cargarManagementTab('sotw_edit', this)">📊 Métricas SOTW</button>
-              <button type="button" class="mgmt-pill-btn" data-mtab="logs" onclick="cargarManagementTab('logs', this)">📋 Logs</button>
-              <button type="button" class="mgmt-pill-btn" data-mtab="sistema" onclick="cargarManagementTab('sistema', this)">🛠️ Mantenimiento</button>
-            ` : ""}
+            <button type="button" class="mgmt-pill-btn" data-mtab="staff" onclick="cargarManagementTab('staff', this)">👥 Staff &amp; Gmails</button>
+            <button type="button" class="mgmt-pill-btn" data-mtab="sotw_edit" onclick="cargarManagementTab('sotw_edit', this)">📊 Métricas SOTW</button>
+            <button type="button" class="mgmt-pill-btn" data-mtab="logs" onclick="cargarManagementTab('logs', this)">📋 Logs</button>
+            <button type="button" class="mgmt-pill-btn" data-mtab="sistema" onclick="cargarManagementTab('sistema', this)">🛠️ Mantenimiento</button>
           </div>
           <div id="mgmt-area"></div>
         </div>` : ""}
@@ -1172,9 +1034,6 @@
   }
   window.addEventListener("resize", () => moverGlider(true));
 
-  // =========================================================================
-  // SOTW & TOP TICKETS (PODIOS EN PIRÁMIDE) + STAFF LIST AGRUPADA
-  // =========================================================================
   function construirPodioHTML(listaOrdenada, campoValor, unidad) {
     const top3 = (listaOrdenada || []).slice(0, 3);
     if (!top3.length) return `<div class="empty-state">Sin datos aún.</div>`;
@@ -1272,9 +1131,6 @@
     }
   }
 
-  // =========================================================================
-  // EVALUACIONES (PRÁCTICA & EXAMEN_PROMOTE CON MEDIA EMBEBIDA)
-  // =========================================================================
   function renderMediaPregunta(item) {
     let html = "";
     const imgs = Array.isArray(item.images) ? item.images : (item.image ? [item.image] : []);
@@ -1339,7 +1195,7 @@
         area.innerHTML = `<div class="info-card" style="background:#FFF8FA; border-color:#FECDD3; text-align:center; padding:28px 20px;">
           <div style="font-size:2rem; margin-bottom:8px;">🔒</div>
           <div class="card-title" style="color:#9F1239; justify-content:center;">Examen de Promote Bloqueado</div>
-          <p style="font-size:0.9rem; max-width:520px; margin:8px auto 14px;">Este examen oficial solo puede ser habilitado manualmente por <strong>hsAlex_</strong> / Management cuando seas candidato a ascenso.</p>
+          <p style="font-size:0.9rem; max-width:520px; margin:8px auto 14px;">Este examen oficial solo puede ser habilitado manualmente por Management cuando seas candidato a ascenso.</p>
           <button type="button" class="btn-mini btn-mini-ok" onclick="abrirQuizTab('EXAMEN_PROMOTE', null)">🔄 Comprobar si ya me lo habilitaron</button>
         </div>`;
         return;
@@ -1476,9 +1332,6 @@
     }
   }
 
-  // =========================================================================
-  // PANEL MANAGEMENT (INLINE GMAIL + VELO BLANQUITO + ANIMACIONES)
-  // =========================================================================
   async function cargarManagementTab(tab, btnEl, silencioso = false) {
     const pills = document.getElementById("mgmt-pills");
     if (pills) {
@@ -1500,7 +1353,7 @@
         cachedExamenes = exData.examenes || [];
 
         area.innerHTML = `
-          <div class="info-card" style="background:#FAF8FF; border-color:#DDD6FE; margin-bottom:16px;">
+          <div class="info-card" id="examenes-toggle-card" style="background:#FAF8FF; border-color:#DDD6FE; margin-bottom:16px;">
             <div class="card-title" style="color:#6B21A8;">🎓 Habilitar / Bloquear Examen de Promote</div>
             <p style="font-size:0.84rem; margin-bottom:10px;">Al enviar el examen oficial se bloquea automáticamente.</p>
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
@@ -1510,7 +1363,7 @@
                   <span style="font-size:0.73rem; color:var(--text-muted);">(${esc(u.rangoTexto)})</span>
                   <button type="button" class="btn-mini ${u.examenHabilitado ? "btn-mini-del" : "btn-mini-ok"}"
                           data-nick="${esc(u.nick)}" data-estado="${u.examenHabilitado ? "NO" : "SI"}"
-                          onclick="toggleExamenUI(this.dataset.nick, this.dataset.estado)">
+                          onclick="toggleExamenUI(this, this.dataset.nick, this.dataset.estado)">
                     ${u.examenHabilitado ? "🔒 Bloquear" : "🔓 Habilitar"}
                   </button>
                 </div>`).join("")}
@@ -1675,30 +1528,54 @@
               <div style="font-size:0.84rem; color:#334155; white-space:pre-wrap; background:#FFF; border:1px solid #E2E8F0; border-radius:6px; padding:8px 10px;">${esc(a.respuesta)}</div>
             </div>`).join("") : `<div style="font-size:0.8rem; color:var(--text-muted);">Sin preguntas abiertas en este envío.</div>`}
           <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
-            ${!ex.revisado ? `<button type="button" class="btn-mini btn-mini-ok" data-id="${esc(ex.id)}" data-nick="${esc(ex.nick)}" onclick="marcarRevisadoUI(this.dataset.id, this.dataset.nick)">✔ Marcar Revisado</button>` : ""}
-            <button type="button" class="btn-mini" style="background:#EEF2FF; color:#4338CA;" data-nick="${esc(ex.nick)}" onclick="toggleExamenUI(this.dataset.nick, 'SI')">🔓 Habilitar Examen</button>
+            ${!ex.revisado ? `<button type="button" class="btn-mini btn-mini-ok" data-id="${esc(ex.id)}" data-nick="${esc(ex.nick)}" onclick="marcarRevisadoUI(this, this.dataset.id, this.dataset.nick)">✔ Marcar Revisado</button>` : ""}
+            <button type="button" class="btn-mini" style="background:#EEF2FF; color:#4338CA;" data-nick="${esc(ex.nick)}" onclick="toggleExamenUI(this, this.dataset.nick, 'SI')">🔓 Habilitar Examen</button>
           </div>
         </div>
       </details>`;
     }).join("");
   }
 
-  async function toggleExamenUI(nick, estado) {
+  async function toggleExamenUI(btnEl, nick, estado) {
+    const card = document.getElementById("examenes-toggle-card");
+    const accionLabel = estado === "SI" ? "Habilitando" : "Bloqueando";
+    const allToggleBtns = card ? Array.from(card.querySelectorAll("button")) : [];
+    allToggleBtns.forEach(b => { b.disabled = true; });
+    if (btnEl) btnEl.innerHTML = loadingHTML(accionLabel);
+    setZoneBusy(card, true, `${accionLabel} examen de ${nick}`);
+    showToast(loadingHTML(`${accionLabel} examen para ${nick}`), true);
+
     try {
       const data = await apiCall({ action: "toggle_examen", nick, estado });
       if (!data.ok) throw new Error(data.error);
-      showToast(data.message);
+      showToast("✅ " + data.message);
       await cargarManagementTab("examenes", null, true);
-    } catch (err) { showToast(err.message); }
+    } catch (err) {
+      setZoneBusy(card, false);
+      allToggleBtns.forEach(b => { b.disabled = false; });
+      if (btnEl) btnEl.textContent = estado === "SI" ? "🔓 Habilitar" : "🔒 Bloquear";
+      showToast("❌ " + err.message);
+    }
   }
 
-  async function marcarRevisadoUI(id, nick) {
+  async function marcarRevisadoUI(btnEl, id, nick) {
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.innerHTML = loadingHTML("Guardando");
+    }
+    showToast(loadingHTML("Marcando examen como revisado"), true);
     try {
       const data = await apiCall({ action: "marcar_examen_revisado", id, nick });
       if (!data.ok) throw new Error(data.error);
-      showToast(data.message);
+      showToast("✅ " + data.message);
       await cargarManagementTab("examenes", null, true);
-    } catch (err) { showToast(err.message); }
+    } catch (err) {
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.textContent = "✔ Marcar Revisado";
+      }
+      showToast("❌ " + err.message);
+    }
   }
 
   async function guardarStaffUI() {
@@ -1891,7 +1768,6 @@
     } catch (err) { showToast(err.message); }
   }
 
-  // Efectos visuales globales
   let lastSparkleTime = 0;
   document.addEventListener("mousemove", e => {
     const top1 = e.target.closest(".podium-card.podium-1");
@@ -1920,7 +1796,6 @@
     }
   });
 
-  // Arranque
   window.addEventListener("DOMContentLoaded", async () => {
     initGoogleButton();
     if (sessionStorage.getItem(SESSION_KEY)) {
