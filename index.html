@@ -590,6 +590,9 @@
   let cachedLogs = [];
   let activeQuiz = null;
   let confirmBajaNick = null;
+  let confirmQuizPendiente = false;
+  let confirmQuizTimer = null;
+  let quizDraftTimer = null;
 
   function esc(str) {
     return String(str ?? "")
@@ -1171,6 +1174,120 @@
     return html;
   }
 
+  function getQuizDraftKey(tipo, nivel) {
+    const who = String(currentUser?.nick || currentUser?.email || "anon").toLowerCase();
+    return `kraken_quiz_draft_${who}_${tipo}_${nivel}`;
+  }
+
+  function recolectarRespuestasQuiz() {
+    const respuestas = {};
+    const respuestasAbiertas = {};
+    let faltan = 0;
+
+    if (!activeQuiz?.preguntas) return { respuestas, respuestasAbiertas, faltan };
+
+    activeQuiz.preguntas.forEach(p => {
+      if (p.type === "open") {
+        const el = document.querySelector(`[name="open_${CSS.escape(p.id)}"]`);
+        const val = el ? el.value.trim() : "";
+        if (!val) faltan++;
+        respuestasAbiertas[p.id] = val;
+      } else {
+        const checked = document.querySelector(`[name="mc_${CSS.escape(p.id)}"]:checked`);
+        if (!checked) faltan++;
+        else respuestas[p.id] = parseInt(checked.value, 10);
+      }
+    });
+
+    return { respuestas, respuestasAbiertas, faltan };
+  }
+
+  function guardarBorradorQuiz() {
+    if (!activeQuiz) return;
+    const { respuestas, respuestasAbiertas } = recolectarRespuestasQuiz();
+    const tieneAlgo = Object.keys(respuestas).length > 0 || Object.values(respuestasAbiertas).some(Boolean);
+    const key = getQuizDraftKey(activeQuiz.tipo, activeQuiz.nivel);
+    const st = document.getElementById("quiz-draft-status");
+
+    try {
+      if (!tieneAlgo) {
+        localStorage.removeItem(key);
+        if (st) st.textContent = "";
+        return;
+      }
+      localStorage.setItem(key, JSON.stringify({
+        respuestas,
+        respuestasAbiertas,
+        ts: Date.now()
+      }));
+      if (st) st.textContent = "💾 Borrador guardado en este dispositivo";
+    } catch (_) {
+      if (st) st.textContent = "⚠️ No se pudo guardar borrador local";
+    }
+  }
+
+  function aplicarBorradorQuiz(draft) {
+    if (!draft || !activeQuiz) return;
+    Object.entries(draft.respuestas || {}).forEach(([pid, val]) => {
+      const radio = document.querySelector(`[name="mc_${CSS.escape(pid)}"][value="${val}"]`);
+      if (radio) radio.checked = true;
+    });
+    Object.entries(draft.respuestasAbiertas || {}).forEach(([pid, val]) => {
+      const ta = document.querySelector(`[name="open_${CSS.escape(pid)}"]`);
+      if (ta && typeof val === "string") ta.value = val;
+    });
+    guardarBorradorQuiz();
+  }
+
+  function prepararAutoguardadoQuiz() {
+    confirmQuizPendiente = false;
+    clearTimeout(confirmQuizTimer);
+    const form = document.getElementById("quiz-form");
+    if (!form || !activeQuiz) return;
+
+    const onDirty = () => {
+      clearTimeout(quizDraftTimer);
+      quizDraftTimer = setTimeout(guardarBorradorQuiz, 250);
+    };
+    form.addEventListener("change", onDirty);
+    form.addEventListener("input", onDirty);
+
+    const key = getQuizDraftKey(activeQuiz.tipo, activeQuiz.nivel);
+    let draft = null;
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) draft = JSON.parse(raw);
+    } catch (_) {}
+
+    const maxAgeMs = 24 * 60 * 60 * 1000;
+    if (draft && draft.ts && (Date.now() - draft.ts) < maxAgeMs) {
+      const box = document.getElementById("quiz-result-box");
+      if (box) {
+        box.innerHTML = `
+          <div class="info-card highlight-warn" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div>
+              <strong>💾 Borrador encontrado</strong>
+              <div style="font-size:0.83rem; color:var(--text-muted);">Guardado el ${esc(new Date(draft.ts).toLocaleString())}.</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" id="btn-restaurar-draft" class="btn-mini btn-mini-ok">Restaurar</button>
+              <button type="button" id="btn-descartar-draft" class="btn-mini btn-mini-del">Descartar</button>
+            </div>
+          </div>`;
+        document.getElementById("btn-restaurar-draft")?.addEventListener("click", () => {
+          aplicarBorradorQuiz(draft);
+          box.innerHTML = "";
+          showToast("✅ Borrador restaurado");
+        });
+        document.getElementById("btn-descartar-draft")?.addEventListener("click", () => {
+          try { localStorage.removeItem(key); } catch (_) {}
+          box.innerHTML = "";
+          showToast("🗑️ Borrador eliminado");
+        });
+      }
+    }
+  }
+
   async function abrirQuizTab(tipo, btnEl, nivelOverride) {
     const panel = document.getElementById("sec-evaluaciones_nativo");
     if (panel && btnEl) {
@@ -1248,8 +1365,10 @@
           <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:14px;">
             <button type="submit" id="btn-submit-quiz" class="btn-primary">${tipo === "EXAMEN_PROMOTE" ? `📨 Enviar Examen Oficial (${esc(data.tituloAscenso)})` : "✅ Calificar Práctica"}</button>
             ${tipo === "PRACTICA" ? `<button type="button" class="btn-mini btn-mini-ok" style="padding:10px 14px;" onclick="abrirQuizTab('PRACTICA', null, '${esc(data.nivelEvaluado)}')">🔄 Mezclar y Reiniciar</button>` : ""}
+            <span id="quiz-draft-status" style="font-size:0.8rem; color:var(--text-muted);"></span>
           </div>
         </form>`;
+      prepararAutoguardadoQuiz();
     } catch (err) {
       area.innerHTML = `<div class="empty-state" style="color:var(--danger);">${esc(err.message)}</div>`;
     }
@@ -1259,30 +1378,42 @@
     e.preventDefault();
     if (!activeQuiz) return;
     const btn = document.getElementById("btn-submit-quiz");
-    const respuestas = {};
-    const respuestasAbiertas = {};
-    let faltan = 0;
+    const { respuestas, respuestasAbiertas, faltan } = recolectarRespuestasQuiz();
+    const draftKey = getQuizDraftKey(activeQuiz.tipo, activeQuiz.nivel);
+    guardarBorradorQuiz();
 
-    activeQuiz.preguntas.forEach(p => {
-      if (p.type === "open") {
-        const el = document.querySelector(`[name="open_${CSS.escape(p.id)}"]`);
-        const val = el ? el.value.trim() : "";
-        if (!val) faltan++;
-        respuestasAbiertas[p.id] = val;
-      } else {
-        const checked = document.querySelector(`[name="mc_${CSS.escape(p.id)}"]:checked`);
-        if (!checked) faltan++;
-        else respuestas[p.id] = parseInt(checked.value, 10);
-      }
-    });
+    const textoNormal = activeQuiz.tipo === "EXAMEN_PROMOTE"
+      ? `📨 Enviar Examen Oficial (${activeQuiz.tituloAscenso})`
+      : "✅ Calificar Práctica";
 
     if (activeQuiz.tipo === "EXAMEN_PROMOTE") {
-      if (faltan > 0) { showToast(`⚠️ Te faltan ${faltan} pregunta(s) por responder.`); return; }
-      if (!confirm("¿Seguro que deseas enviar tu Examen Oficial? Solo tienes un intento.")) return;
+      if (faltan > 0) {
+        showToast(`⚠️ Te faltan ${faltan} pregunta(s) por responder.`);
+        const resBox = document.getElementById("quiz-result-box");
+        if (resBox) {
+          resBox.innerHTML = `<div class="info-card highlight-warn" style="margin-bottom:14px;"><strong>⚠️ Te faltan ${esc(faltan)} pregunta(s) por responder.</strong> Tu borrador sigue guardado en este dispositivo.</div>`;
+        }
+        return;
+      }
+      if (!confirmQuizPendiente) {
+        confirmQuizPendiente = true;
+        if (btn) btn.textContent = "⚠️ Pulsa de nuevo para confirmar envío (1 intento)";
+        showToast("⚠️ Pulsa Enviar otra vez para confirmar el envío.");
+        clearTimeout(confirmQuizTimer);
+        confirmQuizTimer = setTimeout(() => {
+          confirmQuizPendiente = false;
+          if (btn && !btn.disabled) btn.textContent = textoNormal;
+        }, 7000);
+        return;
+      }
+      confirmQuizPendiente = false;
+      clearTimeout(confirmQuizTimer);
     }
 
-    btn.disabled = true;
-    btn.innerHTML = loadingHTML("Calificando");
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = loadingHTML("Calificando");
+    }
     try {
       const data = await apiCall({
         action: "submit_quiz",
@@ -1292,6 +1423,8 @@
         respuestasAbiertas
       });
       if (!data.ok) throw new Error(data.error || "No se pudo enviar.");
+
+      try { localStorage.removeItem(draftKey); } catch (_) {}
 
       const resBox = document.getElementById("quiz-result-box");
       resBox.innerHTML = `<div class="info-card ${data.aprobado ? "highlight-cyan" : "highlight-danger"}" style="margin-bottom:16px;">
@@ -1325,10 +1458,16 @@
       }
       resBox.scrollIntoView({ behavior: "smooth" });
     } catch (err) {
-      showToast(err.message);
+      showToast("❌ " + err.message);
+      const resBox = document.getElementById("quiz-result-box");
+      if (resBox) {
+        resBox.innerHTML = `<div class="info-card highlight-danger" style="margin-bottom:14px;"><strong>❌ Error al enviar:</strong> ${esc(err.message)} <div style="font-size:0.82rem; margin-top:4px; color:var(--text-muted);">Tus respuestas siguen guardadas en el borrador local.</div></div>`;
+      }
     } finally {
-      btn.disabled = false;
-      btn.textContent = activeQuiz.tipo === "EXAMEN_PROMOTE" ? `📨 Enviar Examen Oficial (${activeQuiz.tituloAscenso})` : "✅ Calificar Práctica";
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = textoNormal;
+      }
     }
   }
 
